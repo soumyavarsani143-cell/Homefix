@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Provider Panel - HomeFix</title>
+  
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Provider Dashboard CSS -->
+  <link rel="stylesheet" href="css/provider.css">
+</head>
+<body>
+
+  <div class="provider-layout">
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="provider-sidebar" id="provSidebar">
+      <div class="sidebar-brand">
+        <a href="index.html" class="logo">
+          <i class="fa-solid fa-house-chimney"></i> Home<span>Fix</span>
+        </a>
+        <button class="sidebar-close-btn" id="sidebarCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Provider Mini Info -->
+      <div class="provider-info-card">
+        <img id="provAvatarSide" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Avatar" class="provider-avatar-sm">
+        <div class="provider-brief">
+          <h4 id="provNameHeader">Raj Patel</h4>
+          <span class="badge-verified"><i class="fa-solid fa-circle-check"></i> Verified Provider</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <ul class="sidebar-menu">
+        <li class="menu-item active">
+          <a href="#" data-section="dashboard">
+            <i class="fa-solid fa-house"></i> <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#" data-section="new-requests">
+            <i class="fa-solid fa-inbox"></i> <span>New Requests</span>
+            <span class="nav-counter" id="badgeReqCount">3</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#" data-section="active-jobs">
+            <i class="fa-solid fa-wrench"></i> <span>Active Jobs</span>
+            <span class="nav-counter" id="badgeActiveCount">2</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#" data-section="my-jobs">
+            <i class="fa-solid fa-clipboard-list"></i> <span>My Jobs</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#" data-section="my-services">
+            <i class="fa-solid fa-screwdriver-wrench"></i> <span>My Services</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#" data-section="earnings">
+            <i class="fa-solid fa-wallet"></i> <span>Earnings</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#" data-section="ratings">
+            <i class="fa-solid fa-star"></i> <span>Ratings & Reviews</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#" data-section="availability">
+            <i class="fa-solid fa-toggle-on"></i> <span>Availability</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#" data-section="profile">
+            <i class="fa-solid fa-user-gear"></i> <span>My Profile</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#" data-section="notifications">
+            <i class="fa-solid fa-bell"></i> <span>Notifications</span>
+          </a>
+        </li>
+        <li class="menu-item" style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.5rem;">
+          <a href="login.html" style="color: #f87171;">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Logout</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="provider-main">
+
+      <!-- Topbar Header -->
+      <header class="provider-topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle-btn" id="menuToggleBtn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-provider-title">
+            <h2 id="provNameHeading">Welcome, Raj Patel 👋</h2>
+            <span><i class="fa-solid fa-certificate"></i> HomeFix Verified Provider</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Availability Quick Toggle -->
+          <div class="availability-pill">
+            <span id="provAvailabilityText">Available <span style="color:#10b981;">🟢</span></span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="provAvailabilityToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Notification Bell -->
+          <div class="topbar-notification" data-goto="notifications">
+            <i class="fa-solid fa-bell"></i>
+            <span class="notification-dot"></span>
+          </div>
+
+          <!-- Profile Pic Jump -->
+          <img id="provAvatarTop" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Provider Avatar" class="provider-avatar-sm" style="cursor:pointer;" data-goto="profile">
+        </div>
+      </header>
+
+      <div class="provider-content">
+
+        <!-- ==============================================
+             1. 🏠 DASHBOARD HOME
+             ============================================== -->
+        <section class="provider-section active" id="sec-dashboard">
+          <div class="section-header">
+            <div>
+              <h1>🏠 Provider Dashboard</h1>
+              <p>Yahan se aap apne naye requests, active jobs aur kamai monitor kar sakte hain.</p>
+            </div>
+            <div id="provAvailabilityBadge">
+              <span class="status-badge completed">🟢 Available for new jobs</span>
+            </div>
+          </div>
+
+          <!-- 5 Stats Cards -->
+          <div class="stats-grid">
+            <div class="stat-card" data-goto="new-requests" style="cursor:pointer;">
+              <div class="stat-icon-wrap pink">
+                <i class="fa-solid fa-inbox"></i>
+              </div>
+              <div class="stat-info">
+                <h3 id="statNewRequests">3</h3>
+                <p>New Requests</p>
+              </div>
+            </div>
+
+            <div class="stat-card" data-goto="active-jobs" style="cursor:pointer;">
+              <div class="stat-icon-wrap blue">
+                <i class="fa-solid fa-wrench"></i>
+              </div>
+              <div class="stat-info">
+                <h3 id="statActiveJobs">2</h3>
+                <p>Active Jobs</p>
+              </div>
+            </div>
+
+            <div class="stat-card" data-goto="my-jobs" style="cursor:pointer;">
+              <div class="stat-icon-wrap green">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <div class="stat-info">
+                <h3 id="statCompletedJobs">30</h3>
+                <p>Completed Jobs</p>
+              </div>
+            </div>
+
+            <div class="stat-card" data-goto="earnings" style="cursor:pointer;">
+              <div class="stat-icon-wrap yellow">
+                <i class="fa-solid fa-wallet"></i>
+              </div>
+              <div class="stat-info">
+                <h3 id="statTotalEarnings">₹12,500</h3>
+                <p>Total Earnings</p>
+              </div>
+            </div>
+
+            <div class="stat-card" data-goto="ratings" style="cursor:pointer;">
+              <div class="stat-icon-wrap purple">
+                <i class="fa-solid fa-star"></i>
+              </div>
+              <div class="stat-info">
+                <h3 id="statRating">4.8 / 5</h3>
+                <p>Rating (35 reviews)</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Preview Grid -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem;">
+            
+            <!-- Quick New Requests -->
+            <div class="card-table-wrap" style="padding: 1.5rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h3 style="font-size:1.1rem; color:#0f172a;"><i class="fa-solid fa-bell" style="color:#cc3a63;"></i> Latest Customer Requests</h3>
+                <button class="btn-job btn-job-details" style="padding:0.3rem 0.7rem; font-size:0.8rem;" data-goto="new-requests">View All</button>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.8rem;">
+                <div style="background:#f8fafc; padding:0.9rem; border-radius:10px; border:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <strong style="color:#0f172a;">AC Repair</strong> — Rahul Mehta
+                    <div style="font-size:0.82rem; color:#64748b;">Problem: AC cooling nahi kar raha • Rajkot</div>
+                  </div>
+                  <span style="font-weight:700; color:#15803d;">₹500–₹1,000</span>
+                </div>
+                <div style="background:#f8fafc; padding:0.9rem; border-radius:10px; border:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <strong style="color:#0f172a;">AC Installation</strong> — Sneha Dave
+                    <div style="font-size:0.82rem; color:#64748b;">Problem: Split AC install balcony • Rajkot</div>
+                  </div>
+                  <span style="font-weight:700; color:#15803d;">₹1,200–₹1,500</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Active Jobs -->
+            <div class="card-table-wrap" style="padding: 1.5rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h3 style="font-size:1.1rem; color:#0f172a;"><i class="fa-solid fa-bolt" style="color:#3b82f6;"></i> Ongoing Active Work</h3>
+                <button class="btn-job btn-job-details" style="padding:0.3rem 0.7rem; font-size:0.8rem;" data-goto="active-jobs">Manage</button>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.8rem;">
+                <div style="background:#f8fafc; padding:0.9rem; border-radius:10px; border:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <strong style="color:#0f172a;">AC Repair</strong> — Amit Shah
+                    <div style="font-size:0.82rem; color:#64748b;">Water leakage • 18 Aug (4:00 PM)</div>
+                  </div>
+                  <span class="status-badge in-progress">In Progress</span>
+                </div>
+                <div style="background:#f8fafc; padding:0.9rem; border-radius:10px; border:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <strong style="color:#0f172a;">Socket Repair</strong> — Pooja Verma
+                    <div style="font-size:0.82rem; color:#64748b;">Kitchen socket sparking • 19 Aug (9:30 AM)</div>
+                  </div>
+                  <span class="status-badge accepted">Accepted</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==============================================
+             2. 📩 NEW JOB REQUESTS
+             ============================================== -->
+        <section class="provider-section" id="sec-new-requests">
+          <div class="section-header">
+            <div>
+              <h1>📩 New Job Requests</h1>
+              <p>Yahan aapke naye customers ke incoming booking requests dikhenge. Accept ya Reject karein.</p>
+            </div>
+          </div>
+
+          <!-- Dynamic Container for Job Cards -->
+          <div class="job-cards-grid" id="newRequestsContainer">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </section>
+
+        <!-- ==============================================
+             3. 🔧 ACTIVE JOBS
+             ============================================== -->
+        <section class="provider-section" id="sec-active-jobs">
+          <div class="section-header">
+            <div>
+              <h1>🔧 Active Jobs</h1>
+              <p>Jo jobs aapne accept kar li hain unka status update karein: <em>Accepted → In Progress → Completed</em></p>
+            </div>
+          </div>
+
+          <div class="card-table-wrap">
+            <div class="table-responsive">
+              <table class="prov-table">
+                <thead>
+                  <tr>
+                    <th>Job ID</th>
+                    <th>Service & Problem</th>
+                    <th>Customer & Phone</th>
+                    <th>Schedule Date</th>
+                    <th>Current Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="activeJobsTableBody">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             4. 📋 MY JOBS (HISTORY & ALL)
+             ============================================== -->
+        <section class="provider-section" id="sec-my-jobs">
+          <div class="section-header">
+            <div>
+              <h1>📋 My Jobs</h1>
+              <p>Apne saare ongoing, completed aur past jobs ka record yahan dekhein.</p>
+            </div>
+          </div>
+
+          <!-- Filter Tabs -->
+          <div class="filter-tabs">
+            <button class="filter-tab-btn active" data-filter="All">All</button>
+            <button class="filter-tab-btn" data-filter="Pending">Pending</button>
+            <button class="filter-tab-btn" data-filter="Accepted">Accepted</button>
+            <button class="filter-tab-btn" data-filter="In Progress">In Progress</button>
+            <button class="filter-tab-btn" data-filter="Completed">Completed</button>
+            <button class="filter-tab-btn" data-filter="Rejected">Rejected</button>
+          </div>
+
+          <div class="card-table-wrap">
+            <div class="table-responsive">
+              <table class="prov-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Service</th>
+                    <th>Customer</th>
+                    <th>Address</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="myJobsTableBody">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             5. 🛠️ MY SERVICES
+             ============================================== -->
+        <section class="provider-section" id="sec-my-services">
+          <div class="section-header">
+            <div>
+              <h1>🛠️ My Services</h1>
+              <p>Registration aur profile me select ki gayi services. Inhi categories me aapko naye jobs assign hote hain.</p>
+            </div>
+          </div>
+
+          <div class="card-table-wrap" style="padding: 2rem;">
+            <h3 style="font-size: 1.15rem; color: #0f172a; margin-bottom: 0.5rem;">Aapki Active Service Categories:</h3>
+            <p style="color: #64748b; font-size: 0.9rem;">Kisi category par click karke use enable/disable karein:</p>
+
+            <div class="services-tag-container">
+              <div class="service-tag active"><i class="fa-solid fa-check"></i> AC Repair</div>
+              <div class="service-tag active"><i class="fa-solid fa-check"></i> AC Installation</div>
+              <div class="service-tag active"><i class="fa-solid fa-check"></i> Fan Repair & Electrical</div>
+              <div class="service-tag active"><i class="fa-solid fa-check"></i> Appliance Repair</div>
+              <div class="service-tag"><i class="fa-solid fa-plus"></i> Plumbing</div>
+              <div class="service-tag"><i class="fa-solid fa-plus"></i> Carpenter</div>
+              <div class="service-tag"><i class="fa-solid fa-plus"></i> Painting</div>
+              <div class="service-tag"><i class="fa-solid fa-plus"></i> Full Home Cleaning</div>
+            </div>
+
+            <div style="margin-top: 2rem; background: #f8fafc; padding: 1.2rem; border-radius: 12px; border: 1px solid #e2e8f0;">
+              <h4 style="color:#0f172a; font-size: 0.95rem; margin-bottom: 0.3rem;"><i class="fa-solid fa-circle-info" style="color:#3b82f6;"></i> Admin Service Sync:</h4>
+              <p style="color:#64748b; font-size: 0.88rem;">Admin panel se jo bhi new service update hogi, wo yahan live reflect hogi.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             6. 💰 EARNINGS
+             ============================================== -->
+        <section class="provider-section" id="sec-earnings">
+          <div class="section-header">
+            <div>
+              <h1>💰 My Earnings & Payouts</h1>
+              <p>Aapki total aur booking-wise kamai ka pura hisaab.</p>
+            </div>
+          </div>
+
+          <!-- Earnings Stat Cards -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon-wrap pink"><i class="fa-solid fa-calendar-day"></i></div>
+              <div class="stat-info">
+                <h3 id="earnToday">₹1,200</h3>
+                <p>Today's Earnings</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon-wrap blue"><i class="fa-solid fa-calendar-week"></i></div>
+              <div class="stat-info">
+                <h3 id="earnWeek">₹4,500</h3>
+                <p>This Week</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon-wrap green"><i class="fa-solid fa-calendar-alt"></i></div>
+              <div class="stat-info">
+                <h3 id="earnMonth">₹18,500</h3>
+                <p>This Month</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon-wrap yellow"><i class="fa-solid fa-vault"></i></div>
+              <div class="stat-info">
+                <h3 id="earnTotal">₹24,500</h3>
+                <p>Total Lifetime Earnings</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Completed Bookings Payout List -->
+          <div class="card-table-wrap">
+            <div style="padding: 1.2rem 1.5rem; border-bottom: 1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+              <h3 style="font-size: 1.1rem; color: #0f172a;">Recent Completed Booking Earnings</h3>
+              <button class="btn-job btn-job-details" onclick="alert('Payout invoice report downloaded successfully!')" style="padding: 0.4rem 0.8rem;"><i class="fa-solid fa-download"></i> Export Invoice</button>
+            </div>
+            <div class="table-responsive">
+              <table class="prov-table">
+                <thead>
+                  <tr>
+                    <th>Job ID</th>
+                    <th>Service Done</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Amount Earned</th>
+                    <th>Payment Status</th>
+                  </tr>
+                </thead>
+                <tbody id="earningsListBody">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             7. ⭐ RATINGS & REVIEWS
+             ============================================== -->
+        <section class="provider-section" id="sec-ratings">
+          <div class="section-header">
+            <div>
+              <h1>⭐ Ratings & Customer Reviews</h1>
+              <p>Customers dwara diye gaye feedback aur ratings. <em>(Rating provider edit nahi kar sakta)</em></p>
+            </div>
+          </div>
+
+          <!-- Overall Rating Box -->
+          <div style="background: #fff; padding: 2rem; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: var(--prov-shadow-sm); display: flex; align-items: center; gap: 2rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+            <div style="text-align: center; border-right: 1px solid #e2e8f0; padding-right: 2rem;">
+              <div style="font-size: 3rem; font-weight: 800; color: #0f172a; line-height: 1;">4.8</div>
+              <div class="review-stars" style="font-size: 1.2rem; margin: 0.4rem 0;">⭐⭐⭐⭐⭐</div>
+              <div style="color: #64748b; font-size: 0.9rem;">Based on 35 Verified Reviews</div>
+            </div>
+            <div style="flex: 1; min-width: 250px;">
+              <div style="display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.4rem; font-size: 0.85rem;">
+                <span>5 Star</span>
+                <div style="flex:1; height:8px; background:#f1f5f9; border-radius:4px; overflow:hidden;"><div style="width:85%; height:100%; background:#10b981;"></div></div>
+                <span>85%</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.4rem; font-size: 0.85rem;">
+                <span>4 Star</span>
+                <div style="flex:1; height:8px; background:#f1f5f9; border-radius:4px; overflow:hidden;"><div style="width:12%; height:100%; background:#3b82f6;"></div></div>
+                <span>12%</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.8rem; font-size: 0.85rem;">
+                <span>3 Star</span>
+                <div style="flex:1; height:8px; background:#f1f5f9; border-radius:4px; overflow:hidden;"><div style="width:3%; height:100%; background:#f59e0b;"></div></div>
+                <span>3%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reviews Grid -->
+          <div class="reviews-grid">
+            <div class="review-item-card">
+              <div class="review-author-meta">
+                <img src="https://ui-avatars.com/api/?name=Amit+K&background=random" style="width:42px; height:42px; border-radius:50%;" alt="Customer">
+                <div>
+                  <strong style="color:#0f172a; font-size:0.95rem;">Amit Kumar</strong>
+                  <div class="review-stars">⭐⭐⭐⭐⭐ <span style="color:#94a3b8; font-size:0.75rem; margin-left:6px;">2 days ago</span></div>
+                </div>
+              </div>
+              <p style="color:#334155; font-size:0.92rem; line-height:1.5;">
+                "Very good service and came on time! AC ki cooling bilkul pehle jaisi mast ho gayi hai. Bahut polite nature hai."
+              </p>
+            </div>
+
+            <div class="review-item-card">
+              <div class="review-author-meta">
+                <img src="https://ui-avatars.com/api/?name=Sneha+D&background=random" style="width:42px; height:42px; border-radius:50%;" alt="Customer">
+                <div>
+                  <strong style="color:#0f172a; font-size:0.95rem;">Sneha Dave</strong>
+                  <div class="review-stars">⭐⭐⭐⭐⭐ <span style="color:#94a3b8; font-size:0.75rem; margin-left:6px;">1 week ago</span></div>
+                </div>
+              </div>
+              <p style="color:#334155; font-size:0.92rem; line-height:1.5;">
+                "Prompt installation and neat wiring work. Highly recommended for any AC or electrical issues."
+              </p>
+            </div>
+
+            <div class="review-item-card">
+              <div class="review-author-meta">
+                <img src="https://ui-avatars.com/api/?name=Hardik+P&background=random" style="width:42px; height:42px; border-radius:50%;" alt="Customer">
+                <div>
+                  <strong style="color:#0f172a; font-size:0.95rem;">Hardik Patel</strong>
+                  <div class="review-stars">⭐⭐⭐⭐ <span style="color:#94a3b8; font-size:0.75rem; margin-left:6px;">2 weeks ago</span></div>
+                </div>
+              </div>
+              <p style="color:#334155; font-size:0.92rem; line-height:1.5;">
+                "Accha kaam kiya, time par pohche. Price bhi reasonable tha."
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             8. 🟢 AVAILABILITY
+             ============================================== -->
+        <section class="provider-section" id="sec-availability">
+          <div class="section-header">
+            <div>
+              <h1>🟢 Availability Status</h1>
+              <p>Jab aap offline/unavailable rahenge, toh customers ko nayi booking ke liye aapki profile nahi dikhegi.</p>
+            </div>
+          </div>
+
+          <div class="card-table-wrap" style="padding: 2.5rem; text-align: center; max-width: 600px; margin: 0 auto;">
+            <div style="font-size: 3.5rem; margin-bottom: 1rem;">
+              <i class="fa-solid fa-power-off" style="color: #cc3a63;"></i>
+            </div>
+            <h2 style="font-size: 1.5rem; color: #0f172a; margin-bottom: 0.5rem;">Current Status: Available 🟢</h2>
+            <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 2rem;">
+              Aap abhi active hain aur customers ke requests receive kar sakte hain. Switch off karne par jobs assign hona pause ho jaayega.
+            </p>
+
+            <div style="display: inline-flex; align-items: center; gap: 1.5rem; background: #f8fafc; padding: 1rem 2rem; border-radius: 40px; border: 1px solid #e2e8f0;">
+              <span style="font-weight: 700; font-size: 1.1rem; color: #1e293b;">Online Mode</span>
+              <label class="toggle-switch" style="width: 54px; height: 30px;">
+                <input type="checkbox" id="availLargeToggle" checked onchange="document.getElementById('provAvailabilityToggle').click()">
+                <span class="slider" style="border-radius: 30px;"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             9. 👤 MY PROFILE
+             ============================================== -->
+        <section class="provider-section" id="sec-profile">
+          <div class="section-header">
+            <div>
+              <h1>👤 My Profile</h1>
+              <p>Apni verified registration details aur contact information manage karein.</p>
+            </div>
+          </div>
+
+          <div class="profile-card-grid">
+            <!-- Left Info Card -->
+            <div class="profile-sidebar-card">
+              <img id="profPhotoImg" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Profile Avatar" class="profile-avatar-lg">
+              <h3 style="font-size: 1.25rem; color: #0f172a;">Raj Patel</h3>
+              <div style="margin: 0.4rem 0;"><span class="status-badge completed">🟢 Verified Provider</span></div>
+              <div id="profRating" style="font-size: 0.95rem; font-weight: 600; color: #f59e0b; margin-top: 0.5rem;">⭐ 4.8 / 5 (35 Reviews)</div>
+              
+              <div style="margin-top: 1.5rem; border-top: 1px solid #e2e8f0; padding-top: 1rem; text-align: left; font-size: 0.88rem; color: #64748b; display: flex; flex-direction: column; gap: 0.5rem;">
+                <div><i class="fa-solid fa-id-card" style="color:#cc3a63;"></i> ID: <strong>#SP-001</strong></div>
+                <div><i class="fa-solid fa-shield-halved" style="color:#10b981;"></i> Status: <strong>Approved by Admin</strong></div>
+                <div><i class="fa-solid fa-calendar" style="color:#3b82f6;"></i> Joined: <strong>Aug 2026</strong></div>
+              </div>
+            </div>
+
+            <!-- Right Edit Form -->
+            <div class="profile-form-card">
+              <h3 style="font-size: 1.2rem; margin-bottom: 1.2rem; color: #0f172a;">Edit Information</h3>
+              <form id="providerProfileForm" style="display:flex; flex-direction:column; gap:1.2rem;">
+                <div class="form-2-col">
+                  <div class="form-group-item">
+                    <label>Full Name</label>
+                    <input type="text" id="profName" required>
+                  </div>
+                  <div class="form-group-item">
+                    <label>Email (Read-only)</label>
+                    <input type="email" id="profEmail" readonly style="background:#f8fafc; color:#94a3b8;">
+                  </div>
+                </div>
+
+                <div class="form-2-col">
+                  <div class="form-group-item">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="profMobile" required>
+                  </div>
+                  <div class="form-group-item">
+                    <label>Age & DOB</label>
+                    <input type="text" id="profAge" readonly style="background:#f8fafc; color:#94a3b8;">
+                  </div>
+                </div>
+
+                <div class="form-2-col">
+                  <div class="form-group-item">
+                    <label>Experience (Years)</label>
+                    <input type="number" id="profExp" required>
+                  </div>
+                  <div class="form-group-item">
+                    <label>Verification Status</label>
+                    <input type="text" value="🟢 Approved / Verified" readonly style="background:#dcfce7; color:#15803d; font-weight:700;">
+                  </div>
+                </div>
+
+                <div class="form-group-item">
+                  <label>Service Address</label>
+                  <textarea id="profAddress" rows="3" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-job btn-job-complete" style="width: auto; align-self: flex-start; padding: 0.8rem 1.8rem;">
+                  <i class="fa-solid fa-floppy-disk"></i> Save Profile Changes
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================
+             10. 🔔 NOTIFICATIONS
+             ============================================== -->
+        <section class="provider-section" id="sec-notifications">
+          <div class="section-header">
+            <div>
+              <h1>🔔 Notifications</h1>
+              <p>Booking alerts, payment updates aur admin alerts.</p>
+            </div>
+            <button class="btn-job btn-job-details" style="padding:0.4rem 0.8rem;" onclick="showToast('All notifications marked as read.')">Mark all as read</button>
+          </div>
+
+          <div class="notifications-list" id="notificationsFeed">
+            <div class="notification-item unread">
+              <div class="notif-icon"><i class="fa-solid fa-inbox"></i></div>
+              <div style="flex:1;">
+                <div style="font-weight:600; color:#1e293b; font-size:0.95rem;">New job request received from Rahul Mehta (AC Repair)</div>
+                <div style="font-size:0.8rem; color:#94a3b8; margin-top:0.2rem;">10 minutes ago</div>
+              </div>
+            </div>
+
+            <div class="notification-item">
+              <div class="notif-icon" style="color:#10b981;"><i class="fa-solid fa-circle-check"></i></div>
+              <div style="flex:1;">
+                <div style="font-weight:600; color:#1e293b; font-size:0.95rem;">Your provider verification was Approved by Admin. Welcome to HomeFix!</div>
+                <div style="font-size:0.8rem; color:#94a3b8; margin-top:0.2rem;">Today, 08:30 AM</div>
+              </div>
+            </div>
+
+            <div class="notification-item">
+              <div class="notif-icon" style="color:#f59e0b;"><i class="fa-solid fa-star"></i></div>
+              <div style="flex:1;">
+                <div style="font-weight:600; color:#1e293b; font-size:0.95rem;">New 5-star review received from customer Amit Kumar!</div>
+                <div style="font-size:0.8rem; color:#94a3b8; margin-top:0.2rem;">Yesterday</div>
+              </div>
+            </div>
+
+            <div class="notification-item">
+              <div class="notif-icon" style="color:#3b82f6;"><i class="fa-solid fa-money-bill-wave"></i></div>
+              <div style="flex:1;">
+                <div style="font-weight:600; color:#1e293b; font-size:0.95rem;">Payment payout of ₹12,500 processed to your bank account.</div>
+                <div style="font-size:0.8rem; color:#94a3b8; margin-top:0.2rem;">15 Aug 2026</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ==================== MODAL: JOB DETAILS ==================== -->
+  <div class="prov-modal-backdrop" id="jobDetailsModal">
+    <div class="prov-modal-box">
+      <div class="modal-header">
+        <h3>📋 Job Request Details</h3>
+        <button class="modal-close-btn" onclick="closeJobModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="jobDetailsModalBody">
+        <!-- Populated dynamically via JS -->
+      </div>
+      <div style="padding: 1rem 1.6rem; background: #f8fafc; border-top: 1px solid #e2e8f0; text-align: right;">
+        <button class="btn-job btn-job-details" style="display:inline-block; width:auto; padding:0.6rem 1.4rem;" onclick="closeJobModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Provider Controller JS -->
+  <script src="js/provider.js"></script>
+</body>
+</html>

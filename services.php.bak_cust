@@ -1,0 +1,253 @@
+<?php
+/**
+ * HomeFix - Public Services Page (Dynamic Database-Driven)
+ * Fetches and displays Active services from `homefix_db` using procedural MySQLi.
+ * Preserves 100% of existing HomeFix design, layout, CSS, and booking modal functionality.
+ */
+
+// Buffer db.php output
+ob_start();
+require_once 'db.php';
+ob_end_clean();
+
+$services_result = false;
+$db_error = null;
+
+if ($conn && !mysqli_connect_errno()) {
+    $services_query = "SELECT service_id, service_name, description, image, status FROM services WHERE status = 'Active' ORDER BY service_id ASC";
+    $services_result = mysqli_query($conn, $services_query);
+    if (!$services_result) {
+        $db_error = mysqli_error($conn);
+    }
+} else {
+    $db_error = mysqli_connect_error();
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services - HomeFix</title>
+
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+  <!-- Header / Navbar -->
+  <header class="navbar">
+    <div class="container">
+      <a href="index.php" class="logo">
+        <i class="fa-solid fa-house-chimney"></i> Home<span>Fix</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="index.php">Home</a>
+        <a href="services.php" style="color: var(--accent-secondary);">Services</a>
+        <a href="about.php">About Us</a>
+        <a href="contact.php">Contact</a>
+        <a href="login.php" class="btn btn-primary">Login / Sign Up</a>
+      </nav>
+
+      <div class="mobile-menu-btn">
+        <i class="fa-solid fa-bars"></i>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <section class="page-header" style="padding: 150px 0 80px; background: var(--bg-secondary); text-align: center;">
+    <div class="container">
+      <h1 style="font-size: 3rem; color: var(--text-dark);">Our <span
+          style="color: var(--accent-secondary);">Services</span></h1>
+      <p style="color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 1rem auto 0;">Explore our full
+        range of professional home maintenance services designed for your convenience.</p>
+    </div>
+  </section>
+
+  <!-- All Services Grid -->
+  <section class="services" style="padding-top: 4rem;">
+    <div class="container">
+      <div class="services-grid">
+        <?php if ($services_result && mysqli_num_rows($services_result) > 0): ?>
+          <?php while ($service = mysqli_fetch_assoc($services_result)): ?>
+            <div class="service-card">
+              <div class="service-icon">
+                <?php
+                  $icon_val = trim($service['image'] ?? '');
+                  if ($icon_val === '') {
+                      echo '🛠️';
+                  } elseif (preg_match('/\.(jpg|jpeg|png|gif|svg|webp)$/i', $icon_val) || filter_var($icon_val, FILTER_VALIDATE_URL)) {
+                      echo '<img src="' . htmlspecialchars($icon_val) . '" alt="' . htmlspecialchars($service['service_name']) . '" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">';
+                  } else {
+                      echo htmlspecialchars($icon_val);
+                  }
+                ?>
+              </div>
+              <h3><?php echo htmlspecialchars($service['service_name']); ?></h3>
+              <?php if (!empty($service['description'])): ?>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem; line-height: 1.4;"><?php echo htmlspecialchars($service['description']); ?></p>
+              <?php endif; ?>
+              <a href="#" class="btn btn-outline" style="margin-top: 1rem; padding: 0.5rem 1rem; font-size: 0.9rem;">Book Now</a>
+            </div>
+          <?php endwhile; ?>
+        <?php else: ?>
+          <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-muted);">
+            <i class="fa-solid fa-box-open" style="font-size: 2.5rem; margin-bottom: 1rem; display: block; color: var(--accent-primary);"></i>
+            <h3>No Active Services Found</h3>
+            <?php if ($db_error): ?>
+              <p style="color: #dc2626; margin-top: 0.5rem;">Database notice: <?php echo htmlspecialchars($db_error); ?></p>
+            <?php else: ?>
+              <p>Please run <a href="migrate_services.php" style="color: var(--accent-primary); font-weight:600;">migrate_services.php</a> to import baseline services or add services from Admin panel.</p>
+            <?php endif; ?>
+          </div>
+        <?php endif; ?>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col brand">
+          <h3>Home<span>Fix</span></h3>
+          <p>Your trusted partner for reliable, fast, and high-quality home maintenance services.</p>
+          <div class="social-links">
+            <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><a href="index.php">Home</a></li>
+            <li><a href="about.php">About Us</a></li>
+            <li><a href="contact.php">Contact</a></li>
+            <li><a href="login.php">Login / Sign Up</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Services</h3>
+          <ul>
+            <li><a href="#">Carpenter</a></li>
+            <li><a href="#">Electrician</a></li>
+            <li><a href="#">Plumber</a></li>
+            <li><a href="#">Cleaning</a></li>
+            <li><a href="#">AC Repair</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Contact Info</h3>
+          <ul>
+            <li><a href="tel:7621807795"><i class="fa-solid fa-phone"></i> +91 76218 07795</a></li>
+            <li><a href="#"><i class="fa-solid fa-location-dot"></i> 123 Fixer Street, NY 10001</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 HomeFix. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="closeModal">&times;</span>
+      <h2>Book Service</h2>
+
+      <form id="bookingForm">
+        <div class="form-group">
+          <label>Service</label>
+          <input type="text" id="modalService" readonly>
+        </div>
+        <div class="form-group">
+          <label>Problem Description</label>
+          <select id="modalProblem" required>
+            <option value="" disabled selected>Select a problem...</option>
+            <option value="Fan / Light Repair">Fan / Light Repair</option>
+            <option value="Switch / Socket Issue">Switch / Socket Issue</option>
+            <option value="Tap / Pipe Leakage">Tap / Pipe Leakage</option>
+            <option value="Drain Blockage">Drain Blockage</option>
+            <option value="Furniture Assembly / Repair">Furniture Assembly / Repair</option>
+            <option value="Deep Home Cleaning">Deep Home Cleaning</option>
+            <option value="AC General Service / Repair">AC General Service / Repair</option>
+            <option value="Washing Machine / TV Repair">Washing Machine / TV Repair</option>
+            <option value="Room / Wall Painting">Room / Wall Painting</option>
+            <option value="Home Shifting / Packing">Home Shifting / Packing</option>
+            <option value="Other Problem">Other Problem</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>User Name</label>
+          <input type="text" id="userName" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="userEmail" required>
+        </div>
+        <div class="form-group">
+          <label>Contact</label>
+          <input type="tel" id="userContact" required>
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <textarea id="userAddress" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Price Range</label>
+          <select id="priceRange">
+            <option value="₹100 - ₹500">₹100 - ₹500</option>
+            <option value="₹500 - ₹1000">₹500 - ₹1000</option>
+            <option value="₹1000+">₹1000+</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="providerSelectGroup">
+          <label style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+            <span>Select Service Provider *</span>
+            <span id="providerCountBadge" style="font-size: 0.8rem; background: rgba(204,58,99,0.1); color: var(--accent-primary); padding: 2px 8px; border-radius: 20px; font-weight: 600;"></span>
+          </label>
+          <select id="selectedProvider" required style="width: 100%; padding: 0.75rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; margin-bottom: 0.8rem; background: #ffffff; color: var(--text-dark); cursor: pointer;">
+            <option value="" disabled selected>-- Choose a Registered Provider --</option>
+          </select>
+          <div id="providersGrid" class="providers-grid">
+            <!-- Dynamically populated by JS based on chosen service category -->
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="booking-summary">
+          <h4>Booking Summary</h4>
+          <p>Name: <span id="sumName">-</span></p>
+          <p>Service: <span id="sumService">-</span></p>
+          <p>Problem: <span id="sumProblem">-</span></p>
+          <p>Provider: <span id="sumProvider">-</span></p>
+          <p>Address: <span id="sumAddress">-</span></p>
+          <p>Price: <span id="sumPrice">-</span></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Confirm Booking</button>
+      </form>
+
+      <div id="successScreen" style="display: none; text-align: center;">
+        <div class="success-icon">✅</div>
+        <h3>Booking Request Sent</h3>
+        <p>Status: <strong>Pending Provider Confirmation</strong></p>
+        <button id="closeSuccess" class="btn btn-outline" style="margin-top: 1rem;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+
+</html>

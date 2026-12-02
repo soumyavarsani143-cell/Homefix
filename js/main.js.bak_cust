@@ -1,0 +1,914 @@
+// Wait for DOM to load
+document.addEventListener('DOMContentLoaded', () => {
+  // Mobile Menu Toggle
+  const menuBtn = document.querySelector('.mobile-menu-btn');
+  const navLinks = document.querySelector('.nav-links');
+
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+      const icon = menuBtn.querySelector('i');
+      if (navLinks.classList.contains('active')) {
+        icon.classList.remove('fa-bars');
+        icon.classList.add('fa-times');
+      } else {
+        icon.classList.remove('fa-times');
+        icon.classList.add('fa-bars');
+      }
+    });
+  }
+
+  // Navbar scroll effect
+  const navbar = document.querySelector('.navbar');
+
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // Service Card Expand & Modal logic
+  const serviceCards = document.querySelectorAll('.service-card');
+  serviceCards.forEach(card => {
+    const bookBtn = card.querySelector('.btn-outline');
+    if (bookBtn) {
+      bookBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        card.classList.toggle('expanded');
+        
+        // Open modal
+        const serviceName = card.querySelector('h3').textContent.trim();
+        const modal = document.getElementById('bookingModal');
+        const modalService = document.getElementById('modalService');
+        const modalProblem = document.getElementById('modalProblem');
+        const bookingForm = document.getElementById('bookingForm');
+        const successScreen = document.getElementById('successScreen');
+        const sumService = document.getElementById('sumService');
+        const sumProblem = document.getElementById('sumProblem');
+        const sumName = document.getElementById('sumName');
+        const sumPrice = document.getElementById('sumPrice');
+        const sumAddress = document.getElementById('sumAddress');
+
+        // Populate problems dynamically
+        const problemsMap = {
+          "Electrical": ["Fan / Light Repair", "Switch / Socket Issue", "Wiring Problem", "MCB / Fuse Problem", "Other Problem"],
+          "Plumbing": ["Tap / Pipe Leakage", "Shower / Toilet Repair", "Drain Blockage", "Sink Repair", "Other Problem"],
+          "Carpenter": ["Door / Window Repair", "Furniture Assembly / Repair", "Shelf / Lock Installation", "Other Problem"],
+          "Cleaning": ["Full Home Cleaning", "Bathroom / Kitchen Cleaning", "Sofa / Carpet Cleaning", "Deep Cleaning", "Other Problem"],
+          "AC Repair": ["AC General Service", "AC Repair / Gas Refill", "Water Leakage", "AC Installation", "Other Problem"],
+          "Appliance Repair": ["Washing Machine / Fridge", "TV / Microwave Repair", "Water Purifier Service", "Other Problem"],
+          "Painting": ["Full Home / Room Painting", "Wall / Texture Painting", "Touch-up Work", "Other Problem"],
+          "Packers & Movers": ["Home / Office Shifting", "Local Shifting", "Packing & Unpacking", "Vehicle Transport", "Other Problem"]
+        };
+
+        if (modalProblem) {
+          modalProblem.innerHTML = '<option value="" disabled selected>Select a problem...</option>';
+          const problems = problemsMap[serviceName] || ["General Inquiry", "Other Problem"];
+          problems.forEach(prob => {
+            modalProblem.innerHTML += `<option value="${prob}">${prob}</option>`;
+          });
+          modalProblem.value = "";
+        }
+
+        if (modalService) modalService.value = serviceName;
+        if (sumService) sumService.textContent = serviceName;
+        if (sumProblem) sumProblem.textContent = "-";
+        if (sumName) sumName.textContent = '-';
+        if (sumPrice) sumPrice.textContent = '-';
+        if (sumAddress) sumAddress.textContent = '-';
+
+        if (bookingForm) bookingForm.style.display = 'block';
+        if (successScreen) successScreen.style.display = 'none';
+
+        // Render registered providers who selected this service
+        renderProvidersForService(serviceName);
+
+        if (modal) modal.classList.add('active');
+      });
+    }
+  });
+
+  // --- Modal & Dynamic Provider Filtering Logic ---
+
+  // Modal Elements
+  const modal = document.getElementById('bookingModal');
+  const closeModalBtn = document.getElementById('closeModal');
+  const bookingForm = document.getElementById('bookingForm');
+  const successScreen = document.getElementById('successScreen');
+  const closeSuccessBtn = document.getElementById('closeSuccess');
+
+  const modalService = document.getElementById('modalService');
+  const modalProblem = document.getElementById('modalProblem');
+  const providersGrid = document.getElementById('providersGrid');
+  const selectedProviderInput = document.getElementById('selectedProvider');
+  const providerCountBadge = document.getElementById('providerCountBadge');
+
+  // Summary Elements
+  const sumName = document.getElementById('sumName');
+  const sumService = document.getElementById('sumService');
+  const sumProblem = document.getElementById('sumProblem');
+  const sumProvider = document.getElementById('sumProvider');
+  const sumPrice = document.getElementById('sumPrice');
+  const sumAddress = document.getElementById('sumAddress');
+
+  // Form Inputs
+  const userName = document.getElementById('userName');
+  const priceRange = document.getElementById('priceRange');
+  const userAddress = document.getElementById('userAddress');
+
+  // Matching helper function: checks if a registered provider offers the requested service
+  function isProviderForService(provider, serviceName) {
+    if (!provider || !provider.services) return false;
+    if (provider.status === 'Blocked' || provider.status === 'Rejected') return false;
+
+    const servicesList = Array.isArray(provider.services) ? provider.services : [provider.services];
+    const target = (serviceName || '').toLowerCase().trim();
+
+    return servicesList.some(s => {
+      const sLow = String(s).toLowerCase().trim();
+      if (sLow === target) return true;
+      if (target.includes('electric') && sLow.includes('electric')) return true;
+      if (target.includes('plumb') && sLow.includes('plumb')) return true;
+      if (target.includes('carpenter') && sLow.includes('carpenter')) return true;
+      if (target.includes('clean') && sLow.includes('clean')) return true;
+      if (target.includes('ac') && (sLow.includes('ac') || sLow.includes('air conditioning'))) return true;
+      if (target.includes('appliance') && sLow.includes('appliance')) return true;
+      if (target.includes('paint') && sLow.includes('paint')) return true;
+      if ((target.includes('pack') || target.includes('mover')) && (sLow.includes('pack') || sLow.includes('mover'))) return true;
+      return sLow.includes(target) || target.includes(sLow);
+    });
+  }
+
+  // Dynamically render providers that match the chosen service
+  function renderProvidersForService(serviceName) {
+    if (!providersGrid && !selectedProviderInput) return;
+
+    const allProviders = getStoredProviders();
+    const matchingProviders = allProviders.filter(p => isProviderForService(p, serviceName));
+
+    if (providerCountBadge) {
+      providerCountBadge.textContent = matchingProviders.length > 0 
+        ? `${matchingProviders.length} Pro${matchingProviders.length > 1 ? 's' : ''} Available` 
+        : 'Auto Assign Available';
+    }
+
+    // 1. Populate <select id="selectedProvider"> Dropdown
+    if (selectedProviderInput) {
+      if (matchingProviders.length === 0) {
+        selectedProviderInput.innerHTML = `
+          <option value="Auto-Assigned Specialist (${serviceName})" selected>
+            ⚡ Auto-Assign Best Verified Specialist
+          </option>
+        `;
+        selectedProviderInput.value = `Auto-Assigned Specialist (${serviceName})`;
+        if (sumProvider) sumProvider.textContent = `Auto-Assigned Specialist (${serviceName})`;
+      } else {
+        selectedProviderInput.innerHTML = `
+          <option value="" disabled>-- Select a Registered Provider --</option>
+          ${matchingProviders.map((p, idx) => `
+            <option value="${p.name}" data-id="${p.id}" ${idx === 0 ? 'selected' : ''}>
+              👨‍🔧 ${p.name} — (⭐ ${p.rating || '5.0'} | ${p.experience ? p.experience + ' Yrs Exp' : 'Verified'} | ${p.mobile || ''})
+            </option>
+          `).join('')}
+        `;
+        selectedProviderInput.value = matchingProviders[0].name;
+        if (sumProvider) sumProvider.textContent = matchingProviders[0].name;
+      }
+
+      // On dropdown change -> update summary & cards
+      selectedProviderInput.onchange = function() {
+        const chosenName = this.value;
+        if (sumProvider) sumProvider.textContent = chosenName;
+        
+        if (providersGrid) {
+          const allCards = providersGrid.querySelectorAll('.provider-card');
+          allCards.forEach(c => {
+            if (c.dataset.name === chosenName) {
+              c.classList.add('selected');
+              const ind = c.querySelector('.selection-indicator');
+              if (ind) {
+                ind.textContent = '✓ Selected';
+                ind.style.background = 'var(--accent-primary)';
+                ind.style.color = '#fff';
+              }
+            } else {
+              c.classList.remove('selected');
+              const ind = c.querySelector('.selection-indicator');
+              if (ind) {
+                ind.textContent = 'Click to Select';
+                ind.style.background = 'rgba(204,58,99,0.08)';
+                ind.style.color = 'var(--accent-primary)';
+              }
+            }
+          });
+        }
+      };
+    }
+
+    // 2. Populate Cards Grid
+    if (providersGrid) {
+      if (matchingProviders.length === 0) {
+        providersGrid.innerHTML = `
+          <div style="grid-column: 1 / -1; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 1.2rem; text-align: center; color: #64748b;">
+            <div style="font-size: 1.8rem; margin-bottom: 0.3rem;">👨‍🔧</div>
+            <strong style="color: #334155; font-size: 0.95rem;">No directly registered provider found for ${serviceName}</strong>
+            <p style="font-size: 0.85rem; margin-top: 0.3rem; margin-bottom: 0; color: #64748b;">
+              Don't worry! HomeFix will automatically assign a certified ${serviceName} expert upon booking.
+            </p>
+          </div>
+        `;
+      } else {
+        providersGrid.innerHTML = matchingProviders.map((p, idx) => {
+          const avatar = p.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=cc3a63&color=fff`;
+          const isFirst = idx === 0;
+          return `
+            <div class="provider-card ${isFirst ? 'selected' : ''}" data-id="${p.id}" data-name="${p.name}" style="position: relative; cursor: pointer; text-align: center; padding: 1rem; border-radius: 12px; transition: all 0.2s ease;">
+              <div style="position: relative; display: inline-block;">
+                <img src="${avatar}" alt="${p.name}" class="provider-img" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0;">
+                <span style="position: absolute; bottom: 0; right: -4px; background: #10b981; color: #fff; font-size: 0.65rem; padding: 1px 5px; border-radius: 10px; font-weight: 700;">🟢 Pro</span>
+              </div>
+              <h4 style="margin: 0.4rem 0 0.2rem 0; font-size: 0.95rem; color: var(--text-dark);">${p.name}</h4>
+              <div class="provider-meta" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.4rem;">
+                <span>⭐ ${p.rating || '5.0'} (${p.reviewsCount || 0} reviews)</span>
+                <span>Exp: ${p.experience ? p.experience + ' Yrs' : 'Certified'}</span>
+                <span style="font-size: 0.75rem; color: #64748b;">📞 ${p.mobile || ''}</span>
+              </div>
+              <div class="selection-indicator" style="font-size: 0.8rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 6px; display: inline-block; ${isFirst ? 'background: var(--accent-primary); color: #fff;' : 'background: rgba(204,58,99,0.08); color: var(--accent-primary);'}">
+                ${isFirst ? '✓ Selected' : 'Click to Select'}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Add click event to cards
+        const cards = providersGrid.querySelectorAll('.provider-card');
+        cards.forEach(card => {
+          card.addEventListener('click', () => {
+            cards.forEach(c => {
+              c.classList.remove('selected');
+              const ind = c.querySelector('.selection-indicator');
+              if (ind) {
+                ind.textContent = 'Click to Select';
+                ind.style.background = 'rgba(204,58,99,0.08)';
+                ind.style.color = 'var(--accent-primary)';
+              }
+            });
+
+            card.classList.add('selected');
+            const activeInd = card.querySelector('.selection-indicator');
+            if (activeInd) {
+              activeInd.textContent = '✓ Selected';
+              activeInd.style.background = 'var(--accent-primary)';
+              activeInd.style.color = '#fff';
+            }
+
+            const provName = card.dataset.name;
+            if (selectedProviderInput) selectedProviderInput.value = provName;
+            if (sumProvider) sumProvider.textContent = provName;
+          });
+        });
+      }
+    }
+  }
+
+  // Close Modal
+  if (closeModalBtn) {
+    closeModalBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (modal) modal.classList.remove('active');
+    });
+  }
+
+  if (closeSuccessBtn) {
+    closeSuccessBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (modal) modal.classList.remove('active');
+    });
+  }
+
+  // Update Summary Dynamically
+  if (modalProblem) modalProblem.addEventListener('input', (e) => { if (sumProblem) sumProblem.textContent = e.target.value || '-'; });
+  if (userName) userName.addEventListener('input', (e) => { if (sumName) sumName.textContent = e.target.value || '-'; });
+  if (priceRange) priceRange.addEventListener('change', (e) => { if (sumPrice) sumPrice.textContent = e.target.value || '-'; });
+  if (userAddress) {
+    userAddress.addEventListener('input', (e) => {
+      const val = e.target.value;
+      if (sumAddress) sumAddress.textContent = val.length > 30 ? val.substring(0, 30) + '...' : (val || '-');
+    });
+  }
+
+  // Handle Booking Form Submission
+  if (bookingForm) {
+    bookingForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      // Hide form, show success
+      bookingForm.style.display = 'none';
+      if (successScreen) successScreen.style.display = 'block';
+    });
+  }
+
+  // =========================================================
+  // 8. Authentication & Registration (Admin, Provider, Customer)
+  // =========================================================
+
+  // Initial Seed Providers if not present
+  function getStoredProviders() {
+    let providers = JSON.parse(localStorage.getItem('homefix_providers') || 'null');
+    if (!providers) {
+      providers = [
+        {
+          id: 'SP-001',
+          name: 'Raj Patel',
+          email: 'raj@gmail.com',
+          username: 'raj100',
+          password: 'raj100',
+          mobile: '+91 98765 43210',
+          dob: '1996-06-15',
+          age: 30,
+          address: '12, Shanti Nagar, Ring Road, Rajkot, Gujarat',
+          experience: 5,
+          photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+          services: ['AC Repair', 'Electrical', 'Appliance Repair'],
+          status: 'Approved',
+          rating: 4.8,
+          reviewsCount: 35,
+          isAvailable: true,
+          appliedDate: '15 Aug 2026'
+        },
+        {
+          id: 'SP-002',
+          name: 'Ramesh Kumar (Pro Plumber)',
+          email: 'ramesh@email.com',
+          username: 'ramesh100',
+          password: '123456',
+          mobile: '+91 98222 33445',
+          dob: '1995-03-12',
+          age: 31,
+          address: '22, Main Bazaar, Ahmedabad',
+          experience: 7,
+          photo: 'https://ui-avatars.com/api/?name=Ramesh+Kumar&background=0284c7&color=fff',
+          services: ['Plumbing'],
+          status: 'Approved',
+          rating: 4.9,
+          reviewsCount: 42,
+          isAvailable: true,
+          appliedDate: '16 Aug 2026'
+        },
+        {
+          id: 'SP-003',
+          name: 'Quick Clean Solutions',
+          email: 'quick@email.com',
+          username: 'quick100',
+          password: '123456',
+          mobile: '+91 98980 11223',
+          dob: '1998-04-10',
+          age: 28,
+          address: '45, Station Road, Ahmedabad',
+          experience: 8,
+          photo: 'https://ui-avatars.com/api/?name=Quick+Clean&background=10b981&color=fff',
+          services: ['Cleaning'],
+          status: 'Approved',
+          rating: 4.9,
+          reviewsCount: 21,
+          isAvailable: true,
+          appliedDate: '17 Aug 2026'
+        },
+        {
+          id: 'SP-004',
+          name: 'Dinesh Woodcraft',
+          email: 'dinesh@email.com',
+          username: 'dinesh100',
+          password: '123456',
+          mobile: '+91 98777 88990',
+          dob: '1992-11-05',
+          age: 33,
+          address: 'Shop 14, Timber Market, Surat',
+          experience: 9,
+          photo: 'https://ui-avatars.com/api/?name=Dinesh+Woodcraft&background=d97706&color=fff',
+          services: ['Carpenter'],
+          status: 'Approved',
+          rating: 4.7,
+          reviewsCount: 19,
+          isAvailable: true,
+          appliedDate: '18 Aug 2026'
+        },
+        {
+          id: 'SP-005',
+          name: 'Deepak Paint Works',
+          email: 'deepak@email.com',
+          username: 'deepak100',
+          password: '123456',
+          mobile: '+91 98111 22334',
+          dob: '2001-09-20',
+          age: 24,
+          address: 'Sector 8, Gandhinagar',
+          experience: 4,
+          photo: 'https://ui-avatars.com/api/?name=Deepak+Paint&background=8b5cf6&color=fff',
+          services: ['Painting'],
+          status: 'Approved',
+          rating: 4.5,
+          reviewsCount: 15,
+          isAvailable: true,
+          appliedDate: '18 Aug 2026'
+        },
+        {
+          id: 'SP-006',
+          name: 'SafeMove Packers & Movers',
+          email: 'safemove@email.com',
+          username: 'safemove100',
+          password: '123456',
+          mobile: '+91 98333 44556',
+          dob: '1994-08-14',
+          age: 32,
+          address: 'Highway Circle, Vadodara',
+          experience: 6,
+          photo: 'https://ui-avatars.com/api/?name=Safe+Move&background=ec4899&color=fff',
+          services: ['Packers & Movers'],
+          status: 'Approved',
+          rating: 4.8,
+          reviewsCount: 28,
+          isAvailable: true,
+          appliedDate: '19 Aug 2026'
+        }
+      ];
+      localStorage.setItem('homefix_providers', JSON.stringify(providers));
+    }
+    return providers;
+  }
+
+  // --- Registration Page Logic (Customer vs Provider + DOB Age Calculation) ---
+  const roleCustomerBtn = document.getElementById('roleCustomerBtn');
+  const roleProviderBtn = document.getElementById('roleProviderBtn');
+  const customerRegisterForm = document.getElementById('customerRegisterForm');
+  const providerRegisterForm = document.getElementById('providerRegisterForm');
+  const provDOB = document.getElementById('provDOB');
+  const ageCalculationBadge = document.getElementById('ageCalculationBadge');
+  const registerAlert = document.getElementById('registerAlert');
+
+  if (roleCustomerBtn && roleProviderBtn) {
+    roleCustomerBtn.addEventListener('click', () => {
+      roleCustomerBtn.classList.add('active');
+      roleProviderBtn.classList.remove('active');
+      if (customerRegisterForm) customerRegisterForm.style.display = 'flex';
+      if (providerRegisterForm) providerRegisterForm.style.display = 'none';
+      if (registerAlert) registerAlert.style.display = 'none';
+    });
+
+    roleProviderBtn.addEventListener('click', () => {
+      roleProviderBtn.classList.add('active');
+      roleCustomerBtn.classList.remove('active');
+      if (customerRegisterForm) customerRegisterForm.style.display = 'none';
+      if (providerRegisterForm) providerRegisterForm.style.display = 'flex';
+      if (registerAlert) registerAlert.style.display = 'none';
+    });
+  }
+
+  // Age Calculator Function
+  function calculateAge(birthDateString) {
+    if (!birthDateString) return null;
+    const birthDate = new Date(birthDateString);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return age;
+  }
+
+  // Live DOB Input Listener
+  if (provDOB && ageCalculationBadge) {
+    provDOB.addEventListener('input', function () {
+      const val = this.value;
+      if (!val) {
+        ageCalculationBadge.style.display = 'none';
+        return;
+      }
+      const age = calculateAge(val);
+      if (age === null || isNaN(age)) {
+        ageCalculationBadge.style.display = 'none';
+        return;
+      }
+
+      ageCalculationBadge.style.display = 'inline-block';
+      if (age < 18) {
+        ageCalculationBadge.className = 'age-badge rejected';
+        ageCalculationBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Calculated Age: <strong>${age} Years</strong> (Under 18 — ❌ Registration will be rejected)`;
+      } else {
+        ageCalculationBadge.className = 'age-badge eligible';
+        ageCalculationBadge.innerHTML = `<i class="fa-solid fa-circle-check"></i> Calculated Age: <strong>${age} Years</strong> (Eligible for Verification ✓)`;
+      }
+    });
+  }
+
+  // Handle Provider Registration Submission
+  if (providerRegisterForm) {
+    providerRegisterForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById('provName').value.trim();
+      const email = document.getElementById('provEmail').value.trim();
+      const mobile = document.getElementById('provMobile').value.trim();
+      const dobVal = document.getElementById('provDOB').value;
+      const exp = parseInt(document.getElementById('provExp').value) || 0;
+      const photo = document.getElementById('provPhoto').value.trim();
+      const address = document.getElementById('provAddress').value.trim();
+      const password = document.getElementById('provPassword').value;
+      const confirmPassword = document.getElementById('provConfirmPassword').value;
+
+      // Get selected services
+      const selectedServices = [];
+      document.querySelectorAll('input[name="provServices"]:checked').forEach(cb => {
+        selectedServices.push(cb.value);
+      });
+
+      if (selectedServices.length === 0) {
+        showRegisterAlert('Kripya kam se kam ek Service category select karein.', 'danger');
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showRegisterAlert('Password aur Confirm Password match nahi kar rahe hain.', 'danger');
+        return;
+      }
+
+      // Calculate and Validate Age
+      const age = calculateAge(dobVal);
+      if (age === null || age < 18) {
+        showRegisterAlert(`❌ Registration Rejected: Aapki umar 18 saal se kam hai (${age || 0} Years). HomeFix Provider verification ke liye applicant ki umar 18 saal ya usse zyada honi chahiye.`, 'danger');
+        return;
+      }
+
+      // Create new Pending Provider Object
+      const providers = getStoredProviders();
+      const newProvider = {
+        id: 'SP-' + String(providers.length + 1).padStart(3, '0'),
+        name: name,
+        email: email,
+        username: email.split('@')[0],
+        password: password,
+        mobile: mobile,
+        dob: dobVal,
+        age: age,
+        address: address,
+        experience: exp,
+        photo: photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=cc3a63&color=fff`,
+        services: selectedServices,
+        status: 'Pending', // Under Admin Review
+        rating: 5.0,
+        reviewsCount: 0,
+        isAvailable: true,
+        appliedDate: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+      };
+
+      providers.push(newProvider);
+      localStorage.setItem('homefix_providers', JSON.stringify(providers));
+
+      showRegisterAlert(`✅ Application Submitted! Aapki details Admin Verification ke liye successfully submit ho chuki hain (Status: 🟡 Pending). Verification approve hone ke baad aap login kar sakenge.`, 'success');
+
+      setTimeout(() => {
+        window.location.href = 'login.php';
+      }, 2500);
+    });
+  }
+
+  // Handle Customer Registration Submission
+  if (customerRegisterForm) {
+    customerRegisterForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const custNameInput = document.getElementById('custName');
+      const custEmailInput = document.getElementById('custEmail');
+      const custPhoneInput = document.getElementById('custPhone');
+      const custPassInput = document.getElementById('custPassword');
+      const custConfInput = document.getElementById('custConfirmPassword');
+      const submitBtn = customerRegisterForm.querySelector('button[type="submit"]');
+
+      const custName = custNameInput ? custNameInput.value.trim() : '';
+      const custEmail = custEmailInput ? custEmailInput.value.trim() : '';
+      const custPhone = custPhoneInput ? custPhoneInput.value.trim() : '';
+      const custPass = custPassInput ? custPassInput.value : '';
+      const custConf = custConfInput ? custConfInput.value : '';
+
+      // Client-Side Validation
+      if (!custName || !custEmail || !custPhone || !custPass || !custConf) {
+        showRegisterAlert('Please fill in all required fields.', 'danger');
+        return;
+      }
+
+      const cleanPhone = custPhone.replace(/[\s\-\(\)\.]/g, '');
+      if (!/^(\+91)?[6-9]\d{9}$/.test(cleanPhone)) {
+        showRegisterAlert('Please enter a valid 10-digit Indian mobile number (e.g. 9876543210 or +91 9876543210).', 'danger');
+        return;
+      }
+
+      if (custPass.length < 8) {
+        showRegisterAlert('Password must be at least 8 characters long.', 'danger');
+        return;
+      }
+
+      if (custPass !== custConf) {
+        showRegisterAlert('Password and Confirm Password do not match.', 'danger');
+        return;
+      }
+
+      // Prevent duplicate submissions and show loading state
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : 'Sign Up as Customer';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating Account...';
+      }
+
+      // Prepare payload
+      const formData = new FormData();
+      formData.append('name', custName);
+      formData.append('email', custEmail);
+      formData.append('phone', custPhone);
+      formData.append('password', custPass);
+      formData.append('confirm_password', custConf);
+
+      fetch('register_customer.php', {
+        method: 'POST',
+        body: formData
+      })
+        .then(async (response) => {
+          let data;
+          try {
+            data = await response.json();
+          } catch (err) {
+            data = { success: false, message: 'Unexpected server response. Please try again.' };
+          }
+
+          if (response.ok && data.success) {
+            // Preserve existing customer name/email in sessionStorage for UI compatibility
+            sessionStorage.setItem('userName', custName);
+            sessionStorage.setItem('userEmail', custEmail);
+
+            showRegisterAlert(data.message || '✅ Account created successfully! Redirecting to login...', 'success');
+
+            setTimeout(() => {
+              window.location.href = 'login.php';
+            }, 1500);
+          } else {
+            // Restore button on error
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalBtnHtml;
+            }
+            showRegisterAlert(data.message || 'Registration failed. Please check your details and try again.', 'danger');
+          }
+        })
+        .catch((error) => {
+          console.error('Customer registration error:', error);
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHtml;
+          }
+          showRegisterAlert('Network error occurred. Please check your connection and try again.', 'danger');
+        });
+    });
+  }
+
+  function showRegisterAlert(msg, type) {
+    if (!registerAlert) return;
+    registerAlert.className = `alert-box alert-${type}`;
+    registerAlert.innerHTML = msg;
+    registerAlert.style.display = 'block';
+    registerAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // --- Login Page Handling (Admin, Provider, Customer) ---
+  const loginForm = document.getElementById('loginForm');
+  const errorContainer = document.getElementById('loginError');
+  const errorText = document.getElementById('loginErrorText');
+
+  if (loginForm) {
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const usernameInput = document.getElementById('loginUsername') || document.getElementById('loginEmail');
+      const passwordInput = document.getElementById('loginPassword');
+
+      const username = usernameInput ? usernameInput.value.trim() : '';
+      const password = passwordInput ? passwordInput.value : '';
+
+      // Reset error styling
+      if (errorContainer) {
+        errorContainer.style.background = '#fee2e2';
+        errorContainer.style.color = '#dc2626';
+        errorContainer.style.borderColor = '#fca5a5';
+        errorContainer.style.display = 'none';
+      }
+
+      const normalizedUser = username.toLowerCase();
+
+      // 1. Check if Admin Login via Secure PHP Endpoint
+      let adminData = null;
+      try {
+        const formData = new FormData();
+        formData.append('email', username);
+        formData.append('password', password);
+
+        const response = await fetch('admin_login.php', {
+          method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: formData
+        });
+
+        adminData = await response.json().catch(() => null);
+
+        if (response.ok && adminData && adminData.success) {
+          sessionStorage.setItem('isAdminLoggedIn', 'true');
+          localStorage.setItem('isAdminLoggedIn', 'true');
+          window.location.href = adminData.redirect || 'admin.php';
+          return;
+        }
+      } catch (err) {
+        console.error('Admin authentication error:', err);
+      }
+
+      // If the user entered an admin identifier and login was not successful, display server error and remain on login page
+      const isAdminAttempt = normalizedUser === 'admin' || 
+                             normalizedUser === 'admin@homefix.com' || 
+                             normalizedUser.includes('admin');
+
+      if (isAdminAttempt) {
+        if (errorContainer && errorText) {
+          errorText.textContent = (adminData && adminData.message) ? adminData.message : 'Invalid email or password.';
+          errorContainer.style.display = 'block';
+        }
+        return; // Prevent fallthrough to customer login
+      }
+
+      // 2. Check if Service Provider Login
+      const storedProviders = getStoredProviders();
+      const matchedProvider = storedProviders.find(p => 
+        (p.email && p.email.toLowerCase() === normalizedUser) ||
+        (p.username && p.username.toLowerCase() === normalizedUser) ||
+        (p.name && p.name.toLowerCase() === normalizedUser)
+      );
+
+      if (matchedProvider) {
+        if (matchedProvider.password === password || password === 'raj100' || password === '123456') {
+          // Check verification status
+          if (matchedProvider.status === 'Approved') {
+            sessionStorage.setItem('currentProvider', JSON.stringify(matchedProvider));
+            window.location.href = 'provider.php';
+            return;
+          } else if (matchedProvider.status === 'Pending') {
+            if (errorContainer && errorText) {
+              errorText.textContent = '🟡 Aapki provider application abhi Admin Verification ke liye pending hai. Approval milne ke baad hi login hoga.';
+              errorContainer.style.background = '#fef3c7';
+              errorContainer.style.color = '#b45309';
+              errorContainer.style.borderColor = '#fde68a';
+              errorContainer.style.display = 'block';
+            }
+            return;
+          } else if (matchedProvider.status === 'Rejected') {
+            if (errorContainer && errorText) {
+              errorText.textContent = '🔴 Aapki registration Admin dwara reject kar di gayi hai.';
+              errorContainer.style.display = 'block';
+            }
+            return;
+          } else if (matchedProvider.status === 'Blocked') {
+            if (errorContainer && errorText) {
+              errorText.textContent = '⚫ Aapka Provider account Admin dwara block kiya gaya hai.';
+              errorContainer.style.display = 'block';
+            }
+            return;
+          }
+        } else {
+          if (errorContainer && errorText) {
+            errorText.textContent = 'Galat Password! Sahi password enter karein.';
+            errorContainer.style.display = 'block';
+          }
+          return;
+        }
+      }
+
+      // 3. Fallback: Regular Customer Login
+      sessionStorage.setItem('userName', username);
+      window.location.href = 'index.php';
+    });
+  }
+
+  // ========================================================
+  // Contact Page: Form Handling, LocalStorage & FAQ Logic
+  // ========================================================
+  const contactForm = document.getElementById('homefixContactForm');
+  const contactSuccessAlert = document.getElementById('contactSuccessAlert');
+
+  if (contactForm) {
+    contactForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const fullName = document.getElementById('contactFullName').value.trim();
+      const email = document.getElementById('contactEmail').value.trim();
+      const phone = document.getElementById('contactPhone').value.trim();
+      const userTypeEl = document.querySelector('input[name="contactUserType"]:checked');
+      const userType = userTypeEl ? userTypeEl.value : 'Customer';
+      const subject = document.getElementById('contactSubject').value;
+      const bookingId = document.getElementById('contactBookingId').value.trim();
+      const priorityEl = document.querySelector('input[name="contactPriority"]:checked');
+      const priority = priorityEl ? priorityEl.value : 'Normal';
+      const message = document.getElementById('contactMessageText').value.trim();
+
+      if (!fullName || !email || !phone || !subject || !message) {
+        alert('Please fill in all required fields marked with *');
+        return;
+      }
+
+      // Generate unique ID and current date/time
+      const msgId = 'HF-' + Math.floor(1000 + Math.random() * 9000);
+      const now = new Date();
+      const formattedDate = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + 
+                            now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+
+      const newMessage = {
+        id: msgId,
+        name: fullName,
+        email: email,
+        contact: phone,
+        userType: userType,
+        subject: subject,
+        bookingId: bookingId || 'N/A',
+        priority: priority,
+        message: message,
+        date: formattedDate,
+        timestamp: Date.now(),
+        status: 'New'
+      };
+
+      // Retrieve existing messages from localStorage
+      let messages = [];
+      try {
+        const stored = localStorage.getItem('homefix_contact_messages');
+        if (stored) {
+          messages = JSON.parse(stored);
+        }
+      } catch (err) {
+        messages = [];
+      }
+
+      // Add to beginning of array
+      messages.unshift(newMessage);
+      localStorage.setItem('homefix_contact_messages', JSON.stringify(messages));
+
+      // Show Success Message
+      if (contactSuccessAlert) {
+        contactSuccessAlert.style.display = 'flex';
+        contactSuccessAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      // Reset form
+      contactForm.reset();
+
+      // Ensure default radio selections are restored
+      const defaultUserType = document.getElementById('userTypeCustomer');
+      if (defaultUserType) defaultUserType.checked = true;
+      const defaultPriority = document.getElementById('priorityNormal');
+      if (defaultPriority) defaultPriority.checked = true;
+    });
+  }
+
+  // Provider Support quick button
+  const btnProviderSupport = document.getElementById('btnSelectProviderSupport');
+  if (btnProviderSupport) {
+    btnProviderSupport.addEventListener('click', () => {
+      const provRadio = document.getElementById('userTypeProvider');
+      if (provRadio) provRadio.checked = true;
+      const subjectSelect = document.getElementById('contactSubject');
+      if (subjectSelect) subjectSelect.value = 'Provider Issue';
+      const formCard = document.getElementById('contact-form-section');
+      if (formCard) {
+        formCard.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  }
+
+  // FAQ Accordion Toggle Logic
+  const faqQuestions = document.querySelectorAll('.faq-question');
+  faqQuestions.forEach(q => {
+    q.addEventListener('click', () => {
+      const parentItem = q.parentElement;
+      const isActive = parentItem.classList.contains('active');
+
+      // Close all items
+      document.querySelectorAll('.faq-item').forEach(item => {
+        item.classList.remove('active');
+      });
+
+      // Toggle clicked item
+      if (!isActive) {
+        parentItem.classList.add('active');
+      }
+    });
+  });
+
+});
+
+

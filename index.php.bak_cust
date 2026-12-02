@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeFix - Reliable Home Services, At Your Doorstep</title>
+  
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Header / Navbar -->
+  <header class="navbar">
+    <div class="container">
+      <a href="index.php" class="logo">
+        <i class="fa-solid fa-house-chimney"></i> Home<span>Fix</span>
+      </a>
+      
+      <nav class="nav-links">
+        <a href="index.php">Home</a>
+        <a href="services.php">Services</a>
+        <a href="about.php">About Us</a>
+        <a href="contact.php">Contact</a>
+        <a href="login.php" class="btn btn-primary">Login / Sign Up</a>
+      </nav>
+
+      <div class="mobile-menu-btn">
+        <i class="fa-solid fa-bars"></i>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <h1>Reliable Home Services, <br><span>At Your Doorstep</span></h1>
+        <p>Book trusted professionals for cleaning, repair, and maintenance services. Get transparent pricing and fast, high-quality work done right.</p>
+        <div class="hero-buttons">
+          <a href="services.php" class="btn btn-primary">Book a Service</a>
+          <a href="services.php" class="btn btn-outline">Explore Services</a>
+        </div>
+      </div>
+      
+      <div class="hero-image">
+        <div class="hero-img-box">
+          <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80" alt="Professional worker smiling">
+        </div>
+        <div class="floating-badge">
+          <i class="fa-solid fa-shield-halved"></i>
+          <div>
+            <h4>100% Verified</h4>
+            <p>Trusted Professionals</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Services -->
+  <section class="services">
+    <div class="container">
+      <div class="section-title">
+        <h2>Popular Services</h2>
+        <p>Explore our most requested home maintenance services</p>
+      </div>
+      
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon">⚡</div>
+          <h3>Electrical</h3>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🔧</div>
+          <h3>Plumbing</h3>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🪚</div>
+          <h3>Carpenter</h3>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🧹</div>
+          <h3>Cleaning</h3>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">❄️</div>
+          <h3>AC Repair</h3>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🖥️</div>
+          <h3>Appliance Repair</h3>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose HomeFix -->
+  <section class="why-us">
+    <div class="container">
+      <div class="section-title">
+        <h2>Why Choose HomeFix</h2>
+        <p>We deliver quality, trust, and convenience directly to you</p>
+      </div>
+      
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="why-icon"><i class="fa-solid fa-user-check"></i></div>
+          <div class="why-text">
+            <h3>Verified Professionals</h3>
+            <p>All our service partners go through strict background checks and quality training.</p>
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fa-solid fa-calendar-check"></i></div>
+          <div class="why-text">
+            <h3>Easy Booking</h3>
+            <p>Book any service with just a few clicks. Pick a time slot that works best for you.</p>
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fa-solid fa-tag"></i></div>
+          <div class="why-text">
+            <h3>Transparent Pricing</h3>
+            <p>No hidden charges. You see the final price before you confirm the booking.</p>
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fa-solid fa-stopwatch"></i></div>
+          <div class="why-text">
+            <h3>Fast Service</h3>
+            <p>Get a professional at your doorstep exactly when you need them, without delays.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-it-works">
+    <div class="container">
+      <div class="section-title">
+        <h2>How It Works</h2>
+        <p>Getting your home fixed is easier than ever</p>
+      </div>
+      
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <h3>Choose Service</h3>
+          <p>Select the service you need from our extensive catalog.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <h3>Select Pro</h3>
+          <p>Choose an available professional for your preferred time.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <h3>Book</h3>
+          <p>Confirm your booking and secure your time slot.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <h3>Get Service</h3>
+          <p>Our professional arrives and gets the job done right.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customer Reviews Placeholder -->
+  <!-- Space left here for future customer reviews section as requested -->
+  <section class="reviews-placeholder">
+    <div class="container">
+      <h2>Customer Reviews (Coming Soon)</h2>
+      <p style="color: var(--text-muted); margin-top: 1rem;">Space reserved for future reviews component.</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col brand">
+          <h3>Home<span>Fix</span></h3>
+          <p>Your trusted partner for reliable, fast, and high-quality home maintenance services.</p>
+          <div class="social-links">
+            <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+          </div>
+        </div>
+        
+        <div class="footer-col">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><a href="index.php">Home</a></li>
+            <li><a href="about.php">About Us</a></li>
+            <li><a href="contact.php">Contact</a></li>
+            <li><a href="login.php">Login / Sign Up</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-col">
+          <h3>Services</h3>
+          <ul>
+            <li><a href="services.php">Carpenter</a></li>
+            <li><a href="services.php">Electrician</a></li>
+            <li><a href="services.php">Plumber</a></li>
+            <li><a href="services.php">Cleaning</a></li>
+            <li><a href="services.php">AC Repair</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-col">
+          <h3>Contact Info</h3>
+          <ul>
+            <li><a href="tel:7621807795"><i class="fa-solid fa-phone"></i> +91 76218 07795</a></li>
+            <li><a href="#"><i class="fa-solid fa-location-dot"></i> 123 Fixer Street, NY 10001</a></li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <p>&copy; 2026 HomeFix. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# HomeFix - Set default directory index to prefer PHP over HTML
+DirectoryIndex index.php index.html
+
+# HomeFix - Rewrite Rules for HTML to PHP Redirects
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /homefix/
+
+# Exact-match redirects from existing HTML pages to PHP equivalents (302 Temporary)
+RewriteRule ^index\.html$ index.php [R=302,L,QSA]
+RewriteRule ^services\.html$ services.php [R=302,L,QSA]
+RewriteRule ^login\.html$ login.php [R=302,L,QSA]
+RewriteRule ^register\.html$ register.php [R=302,L,QSA]
+RewriteRule ^about\.html$ about.php [R=302,L,QSA]
+RewriteRule ^contact\.html$ contact.php [R=302,L,QSA]
+RewriteRule ^admin\.html$ admin.php [R=302,L,QSA]
+RewriteRule ^provider\.html$ provider.php [R=302,L,QSA]
+RewriteRule ^provider-login\.html$ provider-login.php [R=302,L,QSA]
+RewriteRule ^provider-register\.html$ provider-register.php [R=302,L,QSA]
+</IfModule>

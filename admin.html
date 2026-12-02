@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeFix - Admin Dashboard</title>
+
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Custom Admin CSS -->
+  <link rel="stylesheet" href="css/admin.css">
+
+  <!-- Chart.js for beautiful charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Admin Auth Guard -->
+  <script>
+    (function () {
+      const isAuth = sessionStorage.getItem('isAdminLoggedIn') === 'true' || localStorage.getItem('isAdminLoggedIn') === 'true';
+      if (!isAuth) {
+        window.location.replace('login.html');
+      }
+    })();
+  </script>
+</head>
+
+<body>
+
+  <div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-header">
+        <a href="index.html" class="logo">
+          <i class="fa-solid fa-house-chimney"></i> Home<span>Fix</span>
+        </a>
+        <button class="sidebar-close" id="sidebarClose"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Dashboard -->
+        <a href="#" class="sidebar-link active" data-section="dashboard">
+          <i class="fa-solid fa-chart-pie"></i><span>Dashboard</span>
+        </a>
+
+        <!-- Users -->
+        <div class="sidebar-group">
+          <div class="sidebar-group-title"><i class="fa-solid fa-user"></i><span>Users</span><i class="fa-solid fa-chevron-down group-arrow"></i></div>
+          <div class="sidebar-submenu">
+            <a href="#" class="sidebar-link" data-section="users"><i class="fa-solid fa-list"></i><span>View Users</span></a>
+            <a href="#" class="sidebar-link" data-section="user-details"><i class="fa-solid fa-circle-info"></i><span>User Details</span></a>
+          </div>
+        </div>
+
+        <!-- Service Providers -->
+        <div class="sidebar-group">
+          <div class="sidebar-group-title"><i class="fa-solid fa-helmet-safety"></i><span>Service Providers</span><i class="fa-solid fa-chevron-down group-arrow"></i></div>
+          <div class="sidebar-submenu">
+            <a href="#" class="sidebar-link" data-section="providers"><i class="fa-solid fa-list"></i><span>View Providers</span></a>
+            <a href="#" class="sidebar-link" data-section="add-provider"><i class="fa-solid fa-plus"></i><span>Add Provider</span></a>
+            <a href="#" class="sidebar-link" data-section="approve-provider"><i class="fa-solid fa-check-circle"></i><span>Approve Provider</span></a>
+            <a href="#" class="sidebar-link" data-section="provider-details"><i class="fa-solid fa-circle-info"></i><span>Provider Details</span></a>
+          </div>
+        </div>
+
+        <!-- Services -->
+        <div class="sidebar-group">
+          <div class="sidebar-group-title"><i class="fa-solid fa-screwdriver-wrench"></i><span>Services</span><i class="fa-solid fa-chevron-down group-arrow"></i></div>
+          <div class="sidebar-submenu">
+            <a href="#" class="sidebar-link" data-section="all-services"><i class="fa-solid fa-list"></i><span>All Services</span></a>
+            <a href="#" class="sidebar-link" data-section="add-service"><i class="fa-solid fa-plus"></i><span>Add New Service</span></a>
+            <a href="#" class="sidebar-link" data-section="edit-service"><i class="fa-solid fa-pen"></i><span>Edit Service</span></a>
+            <a href="#" class="sidebar-link" data-section="delete-service"><i class="fa-solid fa-trash"></i><span>Delete Service</span></a>
+          </div>
+        </div>
+
+        <!-- Bookings -->
+        <div class="sidebar-group">
+          <div class="sidebar-group-title"><i class="fa-solid fa-calendar-check"></i><span>Bookings</span><i class="fa-solid fa-chevron-down group-arrow"></i></div>
+          <div class="sidebar-submenu">
+            <a href="#" class="sidebar-link" data-section="all-bookings"><i class="fa-solid fa-list"></i><span>All Bookings</span></a>
+            <a href="#" class="sidebar-link" data-section="pending-bookings"><i class="fa-solid fa-clock"></i><span>Pending</span></a>
+            <a href="#" class="sidebar-link" data-section="accepted-bookings"><i class="fa-solid fa-check"></i><span>Accepted</span></a>
+            <a href="#" class="sidebar-link" data-section="completed-bookings"><i class="fa-solid fa-circle-check"></i><span>Completed</span></a>
+            <a href="#" class="sidebar-link" data-section="cancelled-bookings"><i class="fa-solid fa-ban"></i><span>Cancelled</span></a>
+          </div>
+        </div>
+
+        <!-- Reviews & Ratings -->
+        <div class="sidebar-group">
+          <div class="sidebar-group-title"><i class="fa-solid fa-star"></i><span>Reviews & Ratings</span><i class="fa-solid fa-chevron-down group-arrow"></i></div>
+          <div class="sidebar-submenu">
+            <a href="#" class="sidebar-link" data-section="reviews"><i class="fa-solid fa-comments"></i><span>View Reviews</span></a>
+            <a href="#" class="sidebar-link" data-section="provider-ratings"><i class="fa-solid fa-ranking-star"></i><span>Provider Ratings</span></a>
+          </div>
+        </div>
+
+        <!-- Offers -->
+        <div class="sidebar-group">
+          <div class="sidebar-group-title"><i class="fa-solid fa-bullhorn"></i><span>Offers</span><i class="fa-solid fa-chevron-down group-arrow"></i></div>
+          <div class="sidebar-submenu">
+            <a href="#" class="sidebar-link" data-section="add-offer"><i class="fa-solid fa-plus"></i><span>Add Offer</span></a>
+            <a href="#" class="sidebar-link" data-section="manage-offers"><i class="fa-solid fa-tags"></i><span>Manage Offers</span></a>
+          </div>
+        </div>
+
+        <!-- Contact Messages -->
+        <a href="#" class="sidebar-link" data-section="contact-messages">
+          <i class="fa-solid fa-envelope-open-text"></i><span>Contact Messages</span>
+          <span class="badge-count" id="adminNewMessagesBadge" style="margin-left: auto; background: var(--primary-color); color: #fff; font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; font-weight: 600;">8</span>
+        </a>
+
+        <!-- Reports -->
+        <div class="sidebar-group">
+          <div class="sidebar-group-title"><i class="fa-solid fa-chart-bar"></i><span>Reports</span><i class="fa-solid fa-chevron-down group-arrow"></i></div>
+          <div class="sidebar-submenu">
+            <a href="#" class="sidebar-link" data-section="booking-report"><i class="fa-solid fa-file-lines"></i><span>Booking Report</span></a>
+            <a href="#" class="sidebar-link" data-section="provider-report"><i class="fa-solid fa-file-contract"></i><span>Provider Report</span></a>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="sidebar-group">
+          <div class="sidebar-group-title"><i class="fa-solid fa-gear"></i><span>Settings</span><i class="fa-solid fa-chevron-down group-arrow"></i></div>
+          <div class="sidebar-submenu">
+            <a href="#" class="sidebar-link" data-section="admin-profile"><i class="fa-solid fa-user-gear"></i><span>Admin Profile</span></a>
+            <a href="login.html" class="sidebar-link"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Logout</span></a>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="admin-main-wrapper">
+
+      <!-- Top Navigation Bar -->
+      <header class="admin-topbar">
+        <div class="topbar-container">
+          <button class="sidebar-toggle" id="sidebarToggle">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Search...">
+          </div>
+          <div class="header-right">
+            <div class="admin-profile">
+              <img src="https://ui-avatars.com/api/?name=Admin+User&background=cc3a63&color=fff" alt="Admin Avatar">
+              <div class="profile-info">
+                <span class="name">Admin</span>
+              </div>
+            </div>
+            <a href="login.html" class="logout-btn" title="Logout">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main-content">
+
+        <!-- ==================== DASHBOARD ==================== -->
+        <div class="content-section active" id="section-dashboard">
+          <div class="page-header">
+            <h1>🏠 Dashboard Overview</h1>
+            <p>Welcome back! Here's what's happening today.</p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon magenta"><i class="fa-solid fa-sack-dollar"></i></div>
+              <div class="stat-details"><h3>₹24,500</h3><p>Total Revenue</p></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green"><i class="fa-solid fa-calendar-check"></i></div>
+              <div class="stat-details"><h3>1,240</h3><p>Total Bookings</p></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+              <div class="stat-details"><h3>8,549</h3><p>Active Customers</p></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon orange"><i class="fa-solid fa-clock-rotate-left"></i></div>
+              <div class="stat-details"><h3>42</h3><p>Pending Jobs</p></div>
+            </div>
+          </div>
+
+          <!-- Recent Bookings Table -->
+          <div class="table-card">
+            <div class="card-header">
+              <h3>Recent Bookings</h3>
+              <button class="btn-outline-sm" data-goto="all-bookings">View All</button>
+            </div>
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Booking ID</th><th>Customer</th><th>Service</th><th>Date</th><th>Amount</th><th>Status</th><th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>#BK-1024</td>
+                    <td><div class="table-user"><img src="https://ui-avatars.com/api/?name=aryush+patel&background=random" alt=""><span>Aryush Patel</span></div></td>
+                    <td>AC Repair</td><td>Aug 16, 2026</td><td>₹120.00</td>
+                    <td><span class="badge-status completed">Completed</span></td>
+                    <td><button class="action-btn"><i class="fa-regular fa-eye"></i></button><button class="action-btn"><i class="fa-solid fa-pen"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td>#BK-1025</td>
+                    <td><div class="table-user"><img src="https://ui-avatars.com/api/?name=aditya+nair&background=random" alt=""><span>Aditya Nair</span></div></td>
+                    <td>Deep Cleaning</td><td>Aug 17, 2026</td><td>₹250.00</td>
+                    <td><span class="badge-status pending">Pending</span></td>
+                    <td><button class="action-btn"><i class="fa-regular fa-eye"></i></button><button class="action-btn"><i class="fa-solid fa-pen"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td>#BK-1026</td>
+                    <td><div class="table-user"><img src="https://ui-avatars.com/api/?name=parul+kanta&background=random" alt=""><span>Parul Kanta</span></div></td>
+                    <td>Plumbing Fixing</td><td>Aug 17, 2026</td><td>₹85.00</td>
+                    <td><span class="badge-status in-progress">In Progress</span></td>
+                    <td><button class="action-btn"><i class="fa-regular fa-eye"></i></button><button class="action-btn"><i class="fa-solid fa-pen"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td>#BK-1027</td>
+                    <td><div class="table-user"><img src="https://ui-avatars.com/api/?name=niravkumar+bhat&background=random" alt=""><span>Niravkumar Bhat</span></div></td>
+                    <td>Carpentry Work</td><td>Aug 18, 2026</td><td>₹340.00</td>
+                    <td><span class="badge-status pending">Pending</span></td>
+                    <td><button class="action-btn"><i class="fa-regular fa-eye"></i></button><button class="action-btn"><i class="fa-solid fa-pen"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td>#BK-1028</td>
+                    <td><div class="table-user"><img src="https://ui-avatars.com/api/?name=chetankumar&background=random" alt=""><span>Chetankumar</span></div></td>
+                    <td>Electrical Check</td><td>Aug 15, 2026</td><td>₹60.00</td>
+                    <td><span class="badge-status cancelled">Cancelled</span></td>
+                    <td><button class="action-btn"><i class="fa-regular fa-eye"></i></button><button class="action-btn"><i class="fa-solid fa-pen"></i></button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== USERS ==================== -->
+        <div class="content-section" id="section-users">
+          <div class="page-header"><h1>👤 View Users</h1><p>Manage all registered users.</p></div>
+          <div class="table-card">
+            <div class="card-header"><h3>All Users</h3></div>
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Registered</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td>#U-001</td><td><div class="table-user"><img src="https://ui-avatars.com/api/?name=Rahul+Sharma&background=random" alt=""><span>Rahul Sharma</span></div></td><td>rahul@email.com</td><td>+91 98765 43210</td><td>Jan 15, 2026</td><td><span class="badge-status completed">Active</span></td><td><button class="action-btn"><i class="fa-regular fa-eye"></i></button><button class="action-btn"><i class="fa-solid fa-ban"></i></button></td></tr>
+                  <tr><td>#U-002</td><td><div class="table-user"><img src="https://ui-avatars.com/api/?name=Priya+Singh&background=random" alt=""><span>Priya Singh</span></div></td><td>priya@email.com</td><td>+91 87654 32109</td><td>Feb 20, 2026</td><td><span class="badge-status completed">Active</span></td><td><button class="action-btn"><i class="fa-regular fa-eye"></i></button><button class="action-btn"><i class="fa-solid fa-ban"></i></button></td></tr>
+                  <tr><td>#U-003</td><td><div class="table-user"><img src="https://ui-avatars.com/api/?name=Amit+Verma&background=random" alt=""><span>Amit Verma</span></div></td><td>amit@email.com</td><td>+91 76543 21098</td><td>Mar 10, 2026</td><td><span class="badge-status cancelled">Blocked</span></td><td><button class="action-btn"><i class="fa-regular fa-eye"></i></button><button class="action-btn"><i class="fa-solid fa-check"></i></button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-user-details">
+          <div class="page-header"><h1>👤 User Details</h1><p>View detailed information about a specific user.</p></div>
+          <div class="detail-card">
+            <div class="detail-header"><img src="https://ui-avatars.com/api/?name=Rahul+Sharma&background=cc3a63&color=fff&size=80" alt=""><div><h3>Rahul Sharma</h3><p>rahul@email.com | +91 98765 43210</p><span class="badge-status completed">Active</span></div></div>
+            <div class="detail-grid">
+              <div class="detail-item"><strong>User ID</strong><span>#U-001</span></div>
+              <div class="detail-item"><strong>Registered</strong><span>Jan 15, 2026</span></div>
+              <div class="detail-item"><strong>Total Bookings</strong><span>12</span></div>
+              <div class="detail-item"><strong>Total Spent</strong><span>₹4,500</span></div>
+              <div class="detail-item"><strong>Address</strong><span>123 Main St, Mumbai</span></div>
+              <div class="detail-item"><strong>Last Active</strong><span>Aug 17, 2026</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SERVICE PROVIDERS ==================== -->
+        <div class="content-section" id="section-providers">
+          <div class="page-header"><h1>🛠️ View Providers</h1><p>All registered service providers with dynamic status.</p></div>
+          <div class="table-card">
+            <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>Service Providers List</h3>
+              <button class="btn-admin-primary" style="padding:0.4rem 0.9rem; font-size:0.85rem;" data-goto="approve-provider">
+                <i class="fa-solid fa-user-check"></i> Pending Approvals
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Provider</th><th>Age / DOB</th><th>Services</th><th>Rating</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="adminProvidersTableBody">
+                  <!-- Populated dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-add-provider">
+          <div class="page-header"><h1>➕ Add Provider</h1><p>Register a new service provider manually.</p></div>
+          <div class="form-card">
+            <form id="adminAddProviderForm">
+              <div class="form-grid">
+                <div class="form-group"><label>Provider Full Name *</label><input type="text" id="manProvName" placeholder="Enter provider name" required></div>
+                <div class="form-group"><label>Email *</label><input type="email" id="manProvEmail" placeholder="provider@email.com" required></div>
+                <div class="form-group"><label>Phone *</label><input type="tel" id="manProvPhone" placeholder="+91 XXXXX XXXXX" required></div>
+                <div class="form-group"><label>DOB (Age will be calculated) *</label><input type="date" id="manProvDOB" required></div>
+                <div class="form-group"><label>Service Category *</label><select id="manProvService"><option>Electrical</option><option>Plumbing</option><option>Carpenter</option><option>Cleaning</option><option>AC Repair</option><option>Appliance Repair</option><option>Painting</option><option>Packers & Movers</option></select></div>
+                <div class="form-group"><label>Experience (Years) *</label><input type="number" id="manProvExp" placeholder="e.g. 5" required></div>
+                <div class="form-group full-width"><label>Address *</label><textarea id="manProvAddress" placeholder="Enter full address" required></textarea></div>
+              </div>
+              <button type="submit" class="btn-admin-primary" style="margin-top:1rem;">Add & Verify Provider</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-approve-provider">
+          <div class="page-header"><h1>✅ Approve Providers (Verification)</h1><p>Admin verification: review pending provider applications (Age ≥ 18 verified).</p></div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Provider</th><th>Age / DOB</th><th>Services</th><th>Applied On</th><th>Experience</th><th>Decision</th></tr></thead>
+                <tbody id="adminApproveTableBody">
+                  <!-- Populated dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-provider-details">
+          <div class="page-header"><h1>🛠️ Provider Details</h1><p>Detailed verification information about a service provider.</p></div>
+          <div id="adminProviderDetailCard">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- ==================== SERVICES ==================== -->
+        <div class="content-section" id="section-all-services">
+          <div class="page-header"><h1>🔧 All Services</h1><p>View and manage all available services.</p></div>
+          <div class="services-admin-grid">
+            <div class="service-admin-card"><div class="sa-icon">⚡</div><h4>Electrical</h4><p>5 sub-services</p><span class="badge-status completed">Active</span></div>
+            <div class="service-admin-card"><div class="sa-icon">🔧</div><h4>Plumbing</h4><p>4 sub-services</p><span class="badge-status completed">Active</span></div>
+            <div class="service-admin-card"><div class="sa-icon">🪚</div><h4>Carpenter</h4><p>3 sub-services</p><span class="badge-status completed">Active</span></div>
+            <div class="service-admin-card"><div class="sa-icon">🧹</div><h4>Cleaning</h4><p>4 sub-services</p><span class="badge-status completed">Active</span></div>
+            <div class="service-admin-card"><div class="sa-icon">❄️</div><h4>AC Repair</h4><p>4 sub-services</p><span class="badge-status completed">Active</span></div>
+            <div class="service-admin-card"><div class="sa-icon">🖥️</div><h4>Appliance Repair</h4><p>3 sub-services</p><span class="badge-status completed">Active</span></div>
+            <div class="service-admin-card"><div class="sa-icon">🎨</div><h4>Painting</h4><p>3 sub-services</p><span class="badge-status completed">Active</span></div>
+            <div class="service-admin-card"><div class="sa-icon">📦</div><h4>Packers & Movers</h4><p>4 sub-services</p><span class="badge-status completed">Active</span></div>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-add-service">
+          <div class="page-header"><h1>➕ Add New Service</h1><p>Create a new service category.</p></div>
+          <div class="form-card">
+            <form action="admin_add_service.php" method="POST" id="adminAddServiceForm">
+              <input type="hidden" name="admin_auth" value="true">
+              <div class="form-grid">
+                <div class="form-group"><label>Service Name</label><input type="text" name="service_name" id="serviceName" placeholder="e.g. Pest Control" required></div>
+                <div class="form-group"><label>Icon / Emoji</label><input type="text" name="image" id="serviceImage" placeholder="e.g. 🐛" required></div>
+                <div class="form-group"><label>Status</label><select name="status" id="serviceStatus" required><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div>
+                <div class="form-group full-width"><label>Description</label><textarea name="description" id="serviceDescription" placeholder="Describe the service..." required></textarea></div>
+              </div>
+              <button type="submit" class="btn-admin-primary" style="margin-top: 1rem;">Add Service</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-edit-service">
+          <div class="page-header"><h1>✏️ Edit Service</h1><p>Modify an existing service.</p></div>
+          <div class="form-card">
+            <div class="form-grid">
+              <div class="form-group"><label>Select Service</label><select><option>Electrical</option><option>Plumbing</option><option>Carpenter</option><option>Cleaning</option><option>AC Repair</option><option>Appliance Repair</option><option>Painting</option><option>Packers &amp; Movers</option></select></div>
+              <div class="form-group"><label>Service Name</label><input type="text" value="Electrical"></div>
+              <div class="form-group"><label>Icon / Emoji</label><input type="text" value="⚡"></div>
+              <div class="form-group"><label>Status</label><select><option selected>Active</option><option>Inactive</option></select></div>
+              <div class="form-group full-width"><label>Description</label><textarea>All kinds of electrical repair and installation work.</textarea></div>
+            </div>
+            <button class="btn-admin-primary">Save Changes</button>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-delete-service">
+          <div class="page-header"><h1>🗑️ Delete Service</h1><p>Remove a service permanently.</p></div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead><tr><th>Icon</th><th>Service Name</th><th>Sub-services</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td>⚡</td><td>Electrical</td><td>5</td><td><span class="badge-status completed">Active</span></td><td><button class="btn-reject">Delete</button></td></tr>
+                  <tr><td>🔧</td><td>Plumbing</td><td>4</td><td><span class="badge-status completed">Active</span></td><td><button class="btn-reject">Delete</button></td></tr>
+                  <tr><td>🪚</td><td>Carpenter</td><td>3</td><td><span class="badge-status completed">Active</span></td><td><button class="btn-reject">Delete</button></td></tr>
+                  <tr><td>🧹</td><td>Cleaning</td><td>4</td><td><span class="badge-status completed">Active</span></td><td><button class="btn-reject">Delete</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== BOOKINGS ==================== -->
+        <div class="content-section" id="section-all-bookings">
+          <div class="page-header"><h1>📋 All Bookings</h1><p>Complete list of all bookings.</p></div>
+          <div class="filter-bar">
+            <select><option>All Status</option><option>Pending</option><option>Accepted</option><option>Completed</option><option>Cancelled</option></select>
+            <select><option>All Services</option><option>Electrical</option><option>Plumbing</option><option>Cleaning</option><option>AC Repair</option></select>
+            <input type="date">
+          </div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Customer</th><th>Service</th><th>Problem</th><th>Provider</th><th>Date</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td>#BK-1024</td><td>Aryush Patel</td><td>AC Repair</td><td>AC General Service</td><td>SuperFix</td><td>Aug 16</td><td>₹120</td><td><span class="badge-status completed">Completed</span></td><td><button class="action-btn"><i class="fa-regular fa-eye"></i></button></td></tr>
+                  <tr><td>#BK-1025</td><td>Aditya Nair</td><td>Cleaning</td><td>Deep Cleaning</td><td>Quick Sol</td><td>Aug 17</td><td>₹250</td><td><span class="badge-status pending">Pending</span></td><td><button class="action-btn"><i class="fa-regular fa-eye"></i></button></td></tr>
+                  <tr><td>#BK-1026</td><td>Parul Kanta</td><td>Plumbing</td><td>Pipe Leakage</td><td>Rahul Elec</td><td>Aug 17</td><td>₹85</td><td><span class="badge-status in-progress">Accepted</span></td><td><button class="action-btn"><i class="fa-regular fa-eye"></i></button></td></tr>
+                  <tr><td>#BK-1027</td><td>Niravkumar</td><td>Carpenter</td><td>Door Repair</td><td>-</td><td>Aug 18</td><td>₹340</td><td><span class="badge-status pending">Pending</span></td><td><button class="action-btn"><i class="fa-regular fa-eye"></i></button></td></tr>
+                  <tr><td>#BK-1028</td><td>Chetankumar</td><td>Electrical</td><td>Fan Repair</td><td>-</td><td>Aug 15</td><td>₹60</td><td><span class="badge-status cancelled">Cancelled</span></td><td><button class="action-btn"><i class="fa-regular fa-eye"></i></button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-pending-bookings">
+          <div class="page-header"><h1>⏳ Pending Bookings</h1><p>Bookings awaiting provider confirmation.</p></div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Customer</th><th>Service</th><th>Date</th><th>Amount</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td>#BK-1025</td><td>Aditya Nair</td><td>Deep Cleaning</td><td>Aug 17, 2026</td><td>₹250</td><td><button class="btn-approve">Assign</button><button class="btn-reject">Cancel</button></td></tr>
+                  <tr><td>#BK-1027</td><td>Niravkumar Bhat</td><td>Carpentry Work</td><td>Aug 18, 2026</td><td>₹340</td><td><button class="btn-approve">Assign</button><button class="btn-reject">Cancel</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-accepted-bookings">
+          <div class="page-header"><h1>✅ Accepted Bookings</h1><p>Bookings accepted by providers.</p></div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Customer</th><th>Service</th><th>Provider</th><th>Date</th><th>Amount</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td>#BK-1026</td><td>Parul Kanta</td><td>Plumbing Fixing</td><td>SuperFix Services</td><td>Aug 17, 2026</td><td>₹85</td><td><button class="btn-approve">Mark Complete</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-completed-bookings">
+          <div class="page-header"><h1>🎉 Completed Bookings</h1><p>Successfully completed services.</p></div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Customer</th><th>Service</th><th>Provider</th><th>Date</th><th>Amount</th><th>Rating</th></tr></thead>
+                <tbody>
+                  <tr><td>#BK-1024</td><td>Aryush Patel</td><td>AC Repair</td><td>Rahul Electricals</td><td>Aug 16, 2026</td><td>₹120</td><td>⭐ 4.8</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-cancelled-bookings">
+          <div class="page-header"><h1>❌ Cancelled Bookings</h1><p>Bookings that were cancelled.</p></div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Customer</th><th>Service</th><th>Date</th><th>Amount</th><th>Reason</th></tr></thead>
+                <tbody>
+                  <tr><td>#BK-1028</td><td>Chetankumar</td><td>Electrical Check</td><td>Aug 15, 2026</td><td>₹60</td><td>Customer cancelled</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== REVIEWS & RATINGS ==================== -->
+        <div class="content-section" id="section-reviews">
+          <div class="page-header"><h1>⭐ View Reviews</h1><p>All customer reviews and feedback.</p></div>
+          <div class="reviews-grid">
+            <div class="review-card">
+              <div class="review-header"><img src="https://ui-avatars.com/api/?name=Aryush+Patel&background=random" alt=""><div><h4>Aryush Patel</h4><span class="review-date">Aug 16, 2026</span></div><div class="review-stars">⭐⭐⭐⭐⭐</div></div>
+              <p class="review-text">"Excellent service! The AC was fixed within 30 minutes. Very professional."</p>
+              <span class="review-service">AC Repair — Rahul Electricals</span>
+            </div>
+            <div class="review-card">
+              <div class="review-header"><img src="https://ui-avatars.com/api/?name=Priya+Singh&background=random" alt=""><div><h4>Priya Singh</h4><span class="review-date">Aug 14, 2026</span></div><div class="review-stars">⭐⭐⭐⭐</div></div>
+              <p class="review-text">"Good cleaning service. Could have been a bit more thorough in the kitchen area."</p>
+              <span class="review-service">Cleaning — Quick Solutions</span>
+            </div>
+            <div class="review-card">
+              <div class="review-header"><img src="https://ui-avatars.com/api/?name=Amit+Verma&background=random" alt=""><div><h4>Amit Verma</h4><span class="review-date">Aug 12, 2026</span></div><div class="review-stars">⭐⭐⭐⭐⭐</div></div>
+              <p class="review-text">"Top-notch plumbing work. Fixed all 3 leaks in under an hour. Highly recommended!"</p>
+              <span class="review-service">Plumbing — SuperFix Services</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-provider-ratings">
+          <div class="page-header"><h1>🏆 Provider Ratings</h1><p>Providers ranked by customer ratings.</p></div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead><tr><th>Rank</th><th>Provider</th><th>Category</th><th>Avg Rating</th><th>Total Reviews</th><th>Jobs Done</th></tr></thead>
+                <tbody>
+                  <tr><td>🥇 1</td><td>Quick Solutions</td><td>Cleaning</td><td>⭐ 4.9</td><td>210</td><td>195</td></tr>
+                  <tr><td>🥈 2</td><td>Rahul Electricals</td><td>Electrical</td><td>⭐ 4.8</td><td>125</td><td>120</td></tr>
+                  <tr><td>🥉 3</td><td>SuperFix Services</td><td>Plumbing</td><td>⭐ 4.6</td><td>89</td><td>85</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== OFFERS ==================== -->
+        <div class="content-section" id="section-add-offer">
+          <div class="page-header"><h1>📢 Add Offer</h1><p>Create a new promotional offer.</p></div>
+          <div class="form-card">
+            <div class="form-grid">
+              <div class="form-group"><label>Offer Title</label><input type="text" placeholder="e.g. 20% Off Deep Cleaning"></div>
+              <div class="form-group"><label>Discount (%)</label><input type="number" placeholder="e.g. 20"></div>
+              <div class="form-group"><label>Service</label><select><option>All Services</option><option>Electrical</option><option>Plumbing</option><option>Cleaning</option><option>AC Repair</option></select></div>
+              <div class="form-group"><label>Valid Till</label><input type="date"></div>
+              <div class="form-group full-width"><label>Description</label><textarea placeholder="Describe the offer details..."></textarea></div>
+            </div>
+            <button class="btn-admin-primary">Create Offer</button>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-manage-offers">
+          <div class="page-header"><h1>🏷️ Manage Offers</h1><p>View and manage all active offers.</p></div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead><tr><th>Offer</th><th>Service</th><th>Discount</th><th>Valid Till</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td>20% Off Deep Cleaning</td><td>Cleaning</td><td>20%</td><td>Sep 30, 2026</td><td><span class="badge-status completed">Active</span></td><td><button class="action-btn"><i class="fa-solid fa-pen"></i></button><button class="action-btn"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td>Flat ₹100 Off First Booking</td><td>All Services</td><td>₹100</td><td>Dec 31, 2026</td><td><span class="badge-status completed">Active</span></td><td><button class="action-btn"><i class="fa-solid fa-pen"></i></button><button class="action-btn"><i class="fa-solid fa-trash"></i></button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== CONTACT MESSAGES ==================== -->
+        <div class="content-section" id="section-contact-messages">
+          <div class="page-header">
+            <h1>📩 Contact Messages</h1>
+            <p>View and manage all customer &amp; service provider inquiries, issues, and support requests.</p>
+          </div>
+
+          <!-- KPI Summary Cards -->
+          <div class="stats-grid" style="margin-bottom: 2rem;">
+            <!-- Total -->
+            <div class="stat-card">
+              <div class="stat-icon blue">
+                <i class="fa-solid fa-inbox"></i>
+              </div>
+              <div class="stat-details">
+                <h3 id="msgStatTotal">24</h3>
+                <p>Total Messages</p>
+              </div>
+            </div>
+
+            <!-- New -->
+            <div class="stat-card">
+              <div class="stat-icon green">
+                <i class="fa-solid fa-sparkles"></i>
+              </div>
+              <div class="stat-details">
+                <h3 id="msgStatNew">8</h3>
+                <p>New Messages</p>
+              </div>
+            </div>
+
+            <!-- Urgent -->
+            <div class="stat-card">
+              <div class="stat-icon magenta">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+              <div class="stat-details">
+                <h3 id="msgStatUrgent">3</h3>
+                <p>Urgent Messages</p>
+              </div>
+            </div>
+
+            <!-- Resolved -->
+            <div class="stat-card">
+              <div class="stat-icon orange">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <div class="stat-details">
+                <h3 id="msgStatResolved">13</h3>
+                <p>Resolved Messages</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="filter-bar-card">
+            <div class="filter-search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="adminMsgSearchInput" placeholder="Search by name, email, booking ID, subject...">
+            </div>
+
+            <div class="filter-selects-group">
+              <!-- Status Filter -->
+              <select id="adminMsgStatusFilter">
+                <option value="All">All Statuses</option>
+                <option value="New">New</option>
+                <option value="Read">Read</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+
+              <!-- Priority Filter -->
+              <select id="adminMsgPriorityFilter">
+                <option value="All">All Priorities</option>
+                <option value="Normal">Normal</option>
+                <option value="Urgent">Urgent</option>
+              </select>
+
+              <!-- User Type Filter -->
+              <select id="adminMsgUserTypeFilter">
+                <option value="All">All User Types</option>
+                <option value="Customer">Customer</option>
+                <option value="Service Provider">Service Provider</option>
+              </select>
+
+              <!-- Reset Button -->
+              <button id="adminMsgResetFilters" class="btn-filter-reset">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages Table -->
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Sender Name</th>
+                    <th>Subject / Reason</th>
+                    <th>User Type</th>
+                    <th>Priority</th>
+                    <th>Date Submitted</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminMessagesTableBody">
+                  <!-- Injected via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== REPORTS ==================== -->
+        <div class="content-section" id="section-booking-report">
+          <div class="page-header"><h1>📊 Booking Report</h1><p>Booking analytics and statistics.</p></div>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-check-circle"></i></div><div class="stat-details"><h3>850</h3><p>Completed</p></div></div>
+            <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div><div class="stat-details"><h3>42</h3><p>Pending</p></div></div>
+            <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-spinner"></i></div><div class="stat-details"><h3>28</h3><p>In Progress</p></div></div>
+            <div class="stat-card"><div class="stat-icon magenta"><i class="fa-solid fa-ban"></i></div><div class="stat-details"><h3>15</h3><p>Cancelled</p></div></div>
+          </div>
+          <div class="chart-card">
+            <div class="card-header"><h3>Monthly Bookings</h3></div>
+            <div class="chart-container"><canvas id="bookingChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="content-section" id="section-provider-report">
+          <div class="page-header"><h1>📈 Provider Report</h1><p>Provider performance analytics.</p></div>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-user-check"></i></div><div class="stat-details"><h3>15</h3><p>Active Providers</p></div></div>
+            <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-user-clock"></i></div><div class="stat-details"><h3>3</h3><p>Pending Approval</p></div></div>
+            <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-star"></i></div><div class="stat-details"><h3>4.7</h3><p>Avg Rating</p></div></div>
+            <div class="stat-card"><div class="stat-icon magenta"><i class="fa-solid fa-indian-rupee-sign"></i></div><div class="stat-details"><h3>₹18,200</h3><p>Provider Payouts</p></div></div>
+          </div>
+          <div class="chart-card">
+            <div class="card-header"><h3>Top Providers by Jobs</h3></div>
+            <div class="chart-container"><canvas id="providerChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- ==================== SETTINGS ==================== -->
+        <div class="content-section" id="section-admin-profile">
+          <div class="page-header"><h1>⚙️ Admin Profile</h1><p>Update your admin profile settings.</p></div>
+          <div class="form-card">
+            <div class="detail-header" style="margin-bottom: 2rem;">
+              <img src="https://ui-avatars.com/api/?name=Admin+User&background=cc3a63&color=fff&size=80" alt="">
+              <div><h3>Admin User</h3><p>admin@homefix.com</p></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label>Full Name</label><input type="text" value="Admin User"></div>
+              <div class="form-group"><label>Email</label><input type="email" value="admin@homefix.com"></div>
+              <div class="form-group"><label>Phone</label><input type="tel" value="+91 76218 07795"></div>
+              <div class="form-group"><label>New Password</label><input type="password" placeholder="Enter new password"></div>
+            </div>
+            <button class="btn-admin-primary">Save Changes</button>
+          </div>
+        </div>
+
+        <!-- Admin Footer -->
+        <footer class="admin-footer">
+          <p>&copy; 2026 HomeFix Admin. All rights reserved.</p>
+          <div class="footer-links">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+            <a href="#">Support</a>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Message Detail Modal -->
+  <div class="admin-modal-overlay" id="adminMessageDetailModal">
+    <div class="admin-modal-box">
+      <div class="admin-modal-header">
+        <h3><i class="fa-solid fa-envelope-open" style="color: var(--primary-color);"></i> Contact Message Details</h3>
+        <button class="admin-modal-close" id="adminMsgModalCloseBtn">&times;</button>
+      </div>
+
+      <div class="admin-modal-body" id="adminMsgModalBody">
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <div class="admin-modal-footer" id="adminMsgModalFooter">
+        <!-- Status Action Buttons Injected via JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <script src="js/admin.js"></script>
+  <script>
+    // Restore active section if returned from adding a service
+    document.addEventListener('DOMContentLoaded', function () {
+      const savedSection = sessionStorage.getItem('activeAdminSection');
+      if (savedSection) {
+        sessionStorage.removeItem('activeAdminSection');
+        const link = document.querySelector(`.sidebar-link[data-section="${savedSection}"]`);
+        if (link) {
+          link.click();
+          const parentGroup = link.closest('.sidebar-group');
+          if (parentGroup) parentGroup.classList.add('open');
+        }
+      }
+    });
+  </script>
+
+</body>
+
+</html>
